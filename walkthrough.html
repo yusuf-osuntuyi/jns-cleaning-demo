@@ -244,6 +244,72 @@
       font-size: clamp(15px, 1.8vw, 18px); color: rgba(255,255,255,0.82); max-width: 720px; line-height: 1.6;
     }
 
+    /* 3D CAROUSEL SUBSECTIONS */
+    .carousel-stage {
+      perspective: 1200px;
+      margin-top: 26px;
+    }
+    .subsection-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px;
+    }
+    .sub-card {
+      background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 12px; padding: 22px; text-align: left; color: #fff;
+      cursor: pointer; transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s, background 0.25s;
+      transform-style: preserve-3d;
+    }
+    .sub-card:hover {
+      transform: translateY(-6px) rotateX(4deg) rotateY(-3deg) scale(1.02);
+      border-color: #60a5fa;
+      background: rgba(17,68,242,0.16);
+    }
+    .sub-card small {
+      display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+      text-transform: uppercase; color: #60a5fa; margin-bottom: 6px;
+    }
+    .sub-card strong { display: block; font-size: 18px; margin-bottom: 6px; }
+    .sub-card span { font-size: 13.5px; color: rgba(255,255,255,0.75); line-height: 1.45; display: block; }
+    .sub-card .sub-cta {
+      margin-top: 14px; font-size: 12.5px; font-weight: 700; color: #93c5fd;
+    }
+
+    /* 3D CAROUSEL MODAL */
+    .carousel-modal {
+      max-width: 720px; overflow: hidden;
+    }
+    .c3d-viewport {
+      position: relative; perspective: 1100px; min-height: 220px; margin: 14px 0 18px;
+    }
+    .c3d-card {
+      background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 12px; padding: 24px;
+      transform-origin: center center;
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+    }
+    .c3d-card.flip-out {
+      opacity: 0; transform: rotateY(-22deg) scale(0.92);
+    }
+    .c3d-controls {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      margin-top: 8px;
+    }
+    .c3d-dots { display: flex; gap: 7px; }
+    .c3d-dots button {
+      width: 9px; height: 9px; border-radius: 50%; border: none;
+      background: rgba(255,255,255,0.28); cursor: pointer; transition: transform 0.2s, background 0.2s;
+    }
+    .c3d-dots button.active { background: #60a5fa; transform: scale(1.3); }
+    .c3d-video {
+      margin-top: 14px; border-radius: 9px; overflow: hidden;
+      aspect-ratio: 16 / 9; background: #000; border: 1px solid rgba(255,255,255,0.14);
+    }
+    .c3d-video iframe { width: 100%; height: 100%; border: 0; display: block; }
+
+    /* CAREERS BAND */
+    .info-band.careers-band {
+      background: linear-gradient(180deg, #0b1122 0%, #09122e 100%);
+    }
+
     /* FOOTER CTA */
     .cta-footer {
       padding: clamp(64px, 9vw, 110px) 24px; text-align: center;
@@ -342,9 +408,10 @@
       </div>
     </a>
     <nav class="nav-links">
+      <a href="#about-us">About Us</a>
+      <a href="#jns-difference">The JNS Difference</a>
       <a href="#commercial-cleaning">Services</a>
-      <a href="#mission">Mission</a>
-      <a href="#green-cleaning">Green Cleaning</a>
+      <a href="#careers">Careers</a>
       <a href="#contact">Contact</a>
     </nav>
     <div class="nav-right">
@@ -356,9 +423,11 @@
 
   <!-- MOBILE MENU -->
   <div class="mobile-drawer" id="mobileDrawer">
+    <a href="#about-us">About Us</a>
+    <a href="#jns-difference">The JNS Difference</a>
     <a href="#commercial-cleaning">Services (All 8)</a>
-    <a href="#mission">Our Mission</a>
-    <a href="#green-cleaning">Green Cleaning</a>
+    <a href="#careers">Careers</a>
+    <a href="#contact">Contact</a>
     <a href="tel:+17342226243">Call (734) 222-6243</a>
     <button data-open-quote="General Walkthrough">Request a Walkthrough</button>
   </div>
@@ -393,48 +462,96 @@
   <!-- ALL 8 SERVICE CHAPTERS -->
   <main id="chapters"></main>
 
-  <!-- MISSION & STORY SECTION -->
-  <section class="info-band" id="mission">
+  <!-- ABOUT US SECTION -->
+  <section class="info-band" id="about-us">
     <div class="info-inner">
-      <div class="section-eyebrow">Our Mission &amp; Story</div>
+      <div class="section-eyebrow">About Us</div>
       <h2>Built on integrity, relationships, and 30+ years in Ann Arbor.</h2>
       <p class="info-lead">“To provide cleaner, healthier and safer work environments that make a difference in the lives of our clients, our people and the communities we serve.”</p>
-      <div class="info-grid">
-        <div class="info-tile">
-          <strong>30+ Years</strong>
-          <p>Family-owned and operated across Ann Arbor, Metro Detroit, and Southeast Michigan.</p>
-        </div>
-        <div class="info-tile">
-          <strong>One Partner</strong>
-          <p>All 8 facility services coordinated under one accountable management team.</p>
-        </div>
-        <div class="info-tile">
-          <strong>Custom SOPs</strong>
-          <p>Every building gets a tailored scope—never a cookie-cutter checklist.</p>
+      <div class="carousel-stage">
+        <div class="subsection-grid">
+          <button class="sub-card" data-open-carousel="about" data-carousel-index="0">
+            <small>01 / 02 · About Us</small>
+            <strong>Our Story</strong>
+            <span>Family-owned and operated for over three decades serving Ann Arbor and Southeast Michigan.</span>
+            <div class="sub-cta">Open 3D view →</div>
+          </button>
+          <button class="sub-card" data-open-carousel="about" data-carousel-index="1">
+            <small>02 / 02 · About Us</small>
+            <strong>JNS in the Community</strong>
+            <span>Supporting local schools, nonprofits, and neighborhoods across Washtenaw County and Metro Detroit.</span>
+            <div class="sub-cta">Open 3D view →</div>
+          </button>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- GREEN CLEANING SECTION -->
-  <section class="info-band green-band" id="green-cleaning">
+  <!-- THE JNS DIFFERENCE SECTION -->
+  <section class="info-band green-band" id="jns-difference">
     <div class="info-inner">
-      <div class="section-eyebrow">Sustainability</div>
-      <h2>Tailored Green Cleaning programs for healthier indoor air.</h2>
-      <p class="info-lead">We pair eco-certified products, microfiber systems, and recycling initiatives to protect both your team and the environment.</p>
+      <div class="section-eyebrow">The JNS Difference</div>
+      <h2>Five pillars that set JNS Cleaning apart.</h2>
+      <p class="info-lead">Tap any pillar to launch the interactive 3D carousel and explore how we deliver consistent, healthier, technology-backed facility care.</p>
+      <div class="carousel-stage">
+        <div class="subsection-grid">
+          <button class="sub-card" data-open-carousel="difference" data-carousel-index="0">
+            <small>01 / 05 · Difference</small>
+            <strong>Health Based Cleaning</strong>
+            <span>High-touch disinfection and indoor air quality protocols built for healthier workplaces.</span>
+            <div class="sub-cta">Open 3D view →</div>
+          </button>
+          <button class="sub-card" data-open-carousel="difference" data-carousel-index="1">
+            <small>02 / 05 · Difference</small>
+            <strong>Quality Assurance</strong>
+            <span>Routine inspections, transparent scoring, and proactive management oversight.</span>
+            <div class="sub-cta">Open 3D view →</div>
+          </button>
+          <button class="sub-card" data-open-carousel="difference" data-carousel-index="2">
+            <small>03 / 05 · Difference</small>
+            <strong>Customer Experience</strong>
+            <span>Responsive communication and long-term partnerships tailored to your building.</span>
+            <div class="sub-cta">Open 3D view →</div>
+          </button>
+          <button class="sub-card" data-open-carousel="difference" data-carousel-index="3">
+            <small>04 / 05 · Difference</small>
+            <strong>Innovative Technology</strong>
+            <span>Modern equipment, HEPA filtration, and digital scheduling/inspection tools.</span>
+            <div class="sub-cta">Open 3D view →</div>
+          </button>
+          <button class="sub-card" data-open-carousel="difference" data-carousel-index="4">
+            <small>05 / 05 · Difference</small>
+            <strong>Sustainability &amp; Environment</strong>
+            <span>Eco-certified Green Cleaning agents, microfiber systems, and waste reduction.</span>
+            <div class="sub-cta">Open 3D view →</div>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CAREERS SECTION -->
+  <section class="info-band careers-band" id="careers">
+    <div class="info-inner">
+      <div class="section-eyebrow">Careers at JNS</div>
+      <h2>Join a team that takes pride in every space.</h2>
+      <p class="info-lead">We’re always looking for dependable, detail-oriented team members across Ann Arbor and Metro Detroit—with flexible evening and daytime shifts, training, and room to grow.</p>
       <div class="info-grid">
         <div class="info-tile">
-          <strong>Eco-Certified</strong>
-          <p>Low-VOC, environmentally responsible cleaning agents safe for high-occupancy spaces.</p>
+          <strong>Flexible Shifts</strong>
+          <p>Part-time and full-time schedules across evening, weekend, and day-porter roles.</p>
         </div>
         <div class="info-tile">
-          <strong>HEPA Filtration</strong>
-          <p>High-efficiency particulate capture to improve air quality in offices and healthcare facilities.</p>
+          <strong>Paid Training</strong>
+          <p>Hands-on onboarding covering safety, health-based cleaning, and modern equipment.</p>
         </div>
         <div class="info-tile">
-          <strong>Waste Reduction</strong>
-          <p>Structured recycling handling and smart consumable dispensing that minimizes waste.</p>
+          <strong>Growth Path</strong>
+          <p>Advance from technician to crew lead, inspector, and account supervisor.</p>
         </div>
+      </div>
+      <div class="card-actions" style="margin-top:26px;">
+        <button class="btn-primary" data-open-quote="Careers / Job Application" style="padding:13px 24px;font-size:14.5px;">Apply Now →</button>
       </div>
     </div>
   </section>
@@ -452,6 +569,27 @@
       © JNS Cleaning · All 8 Services Integrated
     </div>
   </footer>
+
+  <!-- 3D INTERACTIVE CAROUSEL MODAL (ABOUT US & THE JNS DIFFERENCE) -->
+  <div class="modal-backdrop" id="carouselModal">
+    <div class="modal carousel-modal">
+      <button class="modal-close" data-close-modal aria-label="Close">×</button>
+      <div class="section-eyebrow" id="c3dEyebrow">About Us</div>
+      <div class="c3d-viewport">
+        <div class="c3d-card" id="c3dCard">
+          <h3 id="c3dTitle" style="padding-right:0;">Our Story</h3>
+          <p class="lead" id="c3dBody"></p>
+          <ul class="chapter-list" id="c3dBullets"></ul>
+          <div class="c3d-video" id="c3dVideoWrap" style="display:none;"></div>
+        </div>
+      </div>
+      <div class="c3d-controls">
+        <button class="btn-ghost" id="c3dPrev">‹ Prev</button>
+        <div class="c3d-dots" id="c3dDots"></div>
+        <button class="btn-ghost" id="c3dNext">Next ›</button>
+      </div>
+    </div>
+  </div>
 
   <!-- SERVICE DETAIL MODAL -->
   <div class="modal-backdrop" id="serviceModal">
@@ -506,6 +644,7 @@
               <option>Construction Cleaning</option>
               <option>Window Cleaning</option>
               <option>Supply Management</option>
+              <option>Careers / Job Application</option>
             </select>
           </div>
           <div class="field full">
@@ -680,13 +819,164 @@
     const qService = document.getElementById("qService");
     const formSuccess = document.getElementById("formSuccess");
 
+    // 3D CAROUSEL DATA (About Us + The JNS Difference)
+    // Add a YouTube embed URL (e.g. "https://www.youtube.com/embed/VIDEO_ID") to any item's `youtubeUrl` field to play inline.
+    const CAROUSELS = {
+      about: {
+        label: "About Us",
+        items: [
+          {
+            title: "Our Story",
+            body: "For over 30 years, JNS Cleaning has been a family-owned and operated commercial cleaning partner serving Ann Arbor, Metro Detroit, and Southeast Michigan with integrity and long-term care.",
+            bullets: [
+              "Founded on personal accountability and lasting client relationships",
+              "Dedicated local leadership headquartered on Research Park Dr",
+              "Full-service facility partner covering 8 specialized cleaning lines"
+            ],
+            youtubeUrl: ""
+          },
+          {
+            title: "JNS in the Community",
+            body: "We believe great businesses strengthen the neighborhoods they serve. Our team actively supports local organizations, schools, and community initiatives across Southeast Michigan.",
+            bullets: [
+              "Local hiring and career development across Washtenaw County",
+              "Support for community events, schools, and nonprofit spaces",
+              "Committed to creating healthier shared environments for everyone"
+            ],
+            youtubeUrl: ""
+          }
+        ]
+      },
+      difference: {
+        label: "The JNS Difference",
+        items: [
+          {
+            title: "Health Based Cleaning",
+            body: "We clean for health first—reducing allergens, pathogens, and cross-contamination to create safer, more productive work environments.",
+            bullets: [
+              "Color-coded microfiber systems to prevent cross-contamination",
+              "EPA-approved disinfectants targeting high-touch surfaces",
+              "HEPA filtration that improves indoor air quality"
+            ],
+            youtubeUrl: ""
+          },
+          {
+            title: "Quality Assurance",
+            body: "Consistent quality never happens by accident. Every account is backed by structured inspections, clear checklists, and proactive supervisory oversight.",
+            bullets: [
+              "Scheduled on-site inspections with documented scoring",
+              "Fast follow-up and continuous improvement loops",
+              "Clear accountability from night crew to account manager"
+            ],
+            youtubeUrl: ""
+          },
+          {
+            title: "Customer Experience",
+            body: "Direct, responsive communication makes facility management effortless. When your needs change, our team adapts quickly.",
+            bullets: [
+              "Single point of contact for all 8 services",
+              "Rapid response for urgent or short-notice requests",
+              "Custom schedules built around your building's hours"
+            ],
+            youtubeUrl: ""
+          },
+          {
+            title: "Innovative Technology",
+            body: "Modern tools help our crews work smarter, faster, and more thoroughly—giving facility managers transparency and consistent results.",
+            bullets: [
+              "Commercial-grade scrubbers, extractors & HEPA equipment",
+              "Digital inspection and communication workflows",
+              "Inventory tracking for uninterrupted supply management"
+            ],
+            youtubeUrl: ""
+          },
+          {
+            title: "Sustainability & Environment",
+            body: "Our Green Cleaning program protects your building's occupants and reduces environmental impact without sacrificing performance.",
+            bullets: [
+              "Eco-certified, low-VOC cleaning solutions",
+              "Reusable microfiber & reduced water/chemical usage",
+              "Structured recycling and waste-reduction programs"
+            ],
+            youtubeUrl: ""
+          }
+        ]
+      }
+    };
+
+    const carouselModal = document.getElementById("carouselModal");
+    const c3dCard = document.getElementById("c3dCard");
+    const c3dEyebrow = document.getElementById("c3dEyebrow");
+    const c3dTitle = document.getElementById("c3dTitle");
+    const c3dBody = document.getElementById("c3dBody");
+    const c3dBullets = document.getElementById("c3dBullets");
+    const c3dVideoWrap = document.getElementById("c3dVideoWrap");
+    const c3dDots = document.getElementById("c3dDots");
+
+    let activeCarouselKey = "about";
+    let activeCarouselIdx = 0;
+
+    function renderCarouselSlide(animate = true) {
+      const group = CAROUSELS[activeCarouselKey];
+      const item = group.items[activeCarouselIdx];
+      const apply = () => {
+        c3dEyebrow.textContent = `${group.label} · 0${activeCarouselIdx + 1} / 0${group.items.length}`;
+        c3dTitle.textContent = item.title;
+        c3dBody.textContent = item.body;
+        c3dBullets.innerHTML = item.bullets.map((b) => `<li>${b}</li>`).join("");
+        if (item.youtubeUrl) {
+          c3dVideoWrap.style.display = "block";
+          c3dVideoWrap.innerHTML = `<iframe src="${item.youtubeUrl}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+        } else {
+          c3dVideoWrap.style.display = "none";
+          c3dVideoWrap.innerHTML = "";
+        }
+        c3dDots.innerHTML = group.items.map((_, i) => `<button class="${i === activeCarouselIdx ? 'active' : ''}" data-c3d-go="${i}" aria-label="Slide ${i + 1}"></button>`).join("");
+        c3dCard.classList.remove("flip-out");
+      };
+      if (animate) {
+        c3dCard.classList.add("flip-out");
+        setTimeout(apply, 180);
+      } else {
+        apply();
+      }
+    }
+
+    document.getElementById("c3dPrev").addEventListener("click", () => {
+      const len = CAROUSELS[activeCarouselKey].items.length;
+      activeCarouselIdx = (activeCarouselIdx - 1 + len) % len;
+      renderCarouselSlide(true);
+    });
+    document.getElementById("c3dNext").addEventListener("click", () => {
+      const len = CAROUSELS[activeCarouselKey].items.length;
+      activeCarouselIdx = (activeCarouselIdx + 1) % len;
+      renderCarouselSlide(true);
+    });
+
     function closeAllModals() {
       serviceModal.classList.remove("open");
       quoteModal.classList.remove("open");
+      carouselModal.classList.remove("open");
+      c3dVideoWrap.innerHTML = "";
       document.body.classList.remove("modal-open");
     }
 
     document.addEventListener("click", (e) => {
+      const cBtn = e.target.closest("[data-open-carousel]");
+      if (cBtn) {
+        activeCarouselKey = cBtn.dataset.openCarousel;
+        activeCarouselIdx = Number(cBtn.dataset.carouselIndex || 0);
+        renderCarouselSlide(false);
+        carouselModal.classList.add("open");
+        document.body.classList.add("modal-open");
+      }
+
+      const dotBtn = e.target.closest("[data-c3d-go]");
+      if (dotBtn) {
+        activeCarouselIdx = Number(dotBtn.dataset.c3dGo);
+        renderCarouselSlide(true);
+      }
+
       const svcBtn = e.target.closest("[data-open-service]");
       if (svcBtn) {
         const i = Number(svcBtn.dataset.openService);
@@ -709,7 +999,7 @@
         openQuote(quoteBtn.dataset.openQuote);
       }
 
-      if (e.target.matches("[data-close-modal]") || e.target === serviceModal || e.target === quoteModal) {
+      if (e.target.matches("[data-close-modal]") || e.target === serviceModal || e.target === quoteModal || e.target === carouselModal) {
         closeAllModals();
       }
     });
