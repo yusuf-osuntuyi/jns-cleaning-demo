@@ -2,18 +2,22 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>JNS Cleaning — Cinematic Walkthrough (Option B)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>JNS Cleaning — Ann Arbor Commercial Cleaning &amp; Facility Maintenance</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
       --blue: #1144f2;
-      --blue-glow: #3b82f6;
+      --blue-hover: #2557ff;
       --green: #10b981;
       --ink: #0f172a;
+      --muted: #94a3b8;
       --white: #ffffff;
+      --surface: rgba(15, 23, 42, 0.78);
+      --border: rgba(255, 255, 255, 0.14);
+      --nav-h: 68px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -25,208 +29,341 @@
       overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
     }
+    body.modal-open { overflow: hidden; }
 
-    /* TOP NAV */
+    /* NAVBAR */
     .navbar {
-      position: fixed; top: 0; left: 0; right: 0; height: 68px; z-index: 60;
+      position: fixed; top: 0; left: 0; right: 0; height: var(--nav-h); z-index: 60;
       display: flex; align-items: center; justify-content: space-between;
-      padding: 0 36px;
-      background: rgba(6, 9, 20, 0.55);
-      backdrop-filter: blur(14px);
+      padding: 0 clamp(16px, 3vw, 40px);
+      background: rgba(6, 9, 20, 0.72);
+      backdrop-filter: blur(16px);
       border-bottom: 1px solid rgba(255,255,255,0.08);
     }
     .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #fff; }
     .brand-mark {
       width: 34px; height: 34px; border-radius: 7px;
       background: var(--blue); display: grid; place-items: center;
-      font-weight: 800; font-size: 13px; letter-spacing: 0.04em;
+      font-weight: 800; font-size: 13px; letter-spacing: 0.04em; flex-shrink: 0;
     }
-    .brand-name { font-weight: 800; font-size: 18px; letter-spacing: -0.03em; }
+    .brand-name { font-weight: 800; font-size: 17px; letter-spacing: -0.03em; line-height: 1.05; }
     .brand-name span { color: #60a5fa; }
-    .nav-right { display: flex; align-items: center; gap: 16px; }
-    .nav-link {
-      font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.8);
-      text-decoration: none; transition: color 0.2s;
+    .brand-sub { font-size: 10px; color: var(--muted); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+
+    .nav-links {
+      display: flex; align-items: center; gap: 22px;
     }
-    .nav-link:hover { color: #fff; }
+    .nav-links button, .nav-links a {
+      background: none; border: none; color: rgba(255,255,255,0.82);
+      font: inherit; font-size: 13.5px; font-weight: 600;
+      cursor: pointer; text-decoration: none; transition: color 0.2s;
+    }
+    .nav-links button:hover, .nav-links a:hover { color: #fff; }
+
+    .nav-right { display: flex; align-items: center; gap: 14px; }
     .btn-primary {
       background: var(--blue); color: #fff; border: none;
-      padding: 10px 18px; border-radius: 6px; font-weight: 600; font-size: 13px;
-      cursor: pointer; text-decoration: none; transition: background 0.2s, transform 0.15s;
+      padding: 10px 18px; border-radius: 7px; font-weight: 600; font-size: 13px;
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center;
+      justify-content: center; gap: 6px;
+      transition: background 0.2s, transform 0.15s;
     }
-    .btn-primary:hover { background: #2557ff; transform: translateY(-1px); }
+    .btn-primary:hover { background: var(--blue-hover); transform: translateY(-1px); }
+    .btn-ghost {
+      background: rgba(255,255,255,0.08); color: #fff;
+      border: 1px solid rgba(255,255,255,0.18);
+      padding: 10px 18px; border-radius: 7px; font-weight: 600; font-size: 13px;
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center;
+      transition: background 0.2s;
+    }
+    .btn-ghost:hover { background: rgba(255,255,255,0.15); }
 
-    /* SCROLL PROGRESS BAR */
+    .menu-toggle {
+      display: none; background: none; border: 1px solid rgba(255,255,255,0.2);
+      color: #fff; width: 40px; height: 40px; border-radius: 7px;
+      font-size: 18px; cursor: pointer; align-items: center; justify-content: center;
+    }
+
+    /* MOBILE DRAWER */
+    .mobile-drawer {
+      position: fixed; top: var(--nav-h); left: 0; right: 0; z-index: 58;
+      background: rgba(6, 9, 20, 0.96); backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+      padding: 18px 22px 24px;
+      display: none; flex-direction: column; gap: 14px;
+    }
+    .mobile-drawer.open { display: flex; }
+    .mobile-drawer button, .mobile-drawer a {
+      background: none; border: none; color: #fff; text-align: left;
+      font: inherit; font-size: 16px; font-weight: 600; padding: 6px 0;
+      text-decoration: none; cursor: pointer;
+    }
+
+    /* SCROLL PROGRESS */
     .progress-bar {
-      position: fixed; top: 68px; left: 0; height: 2.5px; width: 0%;
+      position: fixed; top: var(--nav-h); left: 0; height: 2.5px; width: 0%;
       background: linear-gradient(90deg, #1144f2, #60a5fa, #10b981);
       z-index: 65; transition: width 0.08s linear;
     }
 
-    /* RIGHT DOT NAVIGATION */
+    /* DOT NAV */
     .dot-nav {
-      position: fixed; right: 24px; top: 50%; transform: translateY(-50%);
+      position: fixed; right: 20px; top: 50%; transform: translateY(-50%);
       z-index: 50; display: flex; flex-direction: column; gap: 10px;
     }
     .dot-nav a {
       width: 9px; height: 9px; border-radius: 50%;
-      background: rgba(255,255,255,0.28);
-      border: 1px solid rgba(255,255,255,0.35);
-      transition: transform 0.2s, background 0.2s;
-      display: block;
+      background: rgba(255,255,255,0.28); border: 1px solid rgba(255,255,255,0.35);
+      transition: transform 0.2s, background 0.2s; display: block;
     }
-    .dot-nav a.active, .dot-nav a:hover {
-      background: #60a5fa; transform: scale(1.45);
-    }
+    .dot-nav a.active, .dot-nav a:hover { background: #60a5fa; transform: scale(1.45); }
 
     /* HERO */
     .hero {
-      position: relative; height: 100vh; min-height: 640px;
+      position: relative; min-height: 100svh;
       display: flex; align-items: center; justify-content: center;
-      overflow: hidden; text-align: center; padding: 0 24px;
+      overflow: hidden; text-align: center;
+      padding: calc(var(--nav-h) + 28px) 20px 64px;
     }
     .hero-bg {
       position: absolute; inset: -6%;
       background:
-        linear-gradient(180deg, rgba(6,9,20,0.62) 0%, rgba(6,9,20,0.45) 50%, rgba(6,9,20,0.92) 100%),
+        linear-gradient(180deg, rgba(6,9,20,0.68) 0%, rgba(6,9,20,0.48) 50%, rgba(6,9,20,0.95) 100%),
         url('https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1920&q=80') center/cover no-repeat;
-      transform: scale(1.06);
-      will-change: transform;
+      transform: scale(1.06); will-change: transform;
     }
-    .hero-content {
-      position: relative; z-index: 2; max-width: 820px;
-    }
+    .hero-content { position: relative; z-index: 2; max-width: 820px; width: 100%; }
     .eyebrow {
       display: inline-flex; align-items: center; gap: 8px;
-      background: rgba(255,255,255,0.1);
-      border: 1px solid rgba(255,255,255,0.18);
-      backdrop-filter: blur(8px);
-      padding: 6px 14px; border-radius: 999px;
-      font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
-      color: #93c5fd; margin-bottom: 22px;
+      background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.18);
+      backdrop-filter: blur(8px); padding: 6px 14px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+      color: #93c5fd; margin-bottom: 20px;
     }
     .eyebrow .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
     .hero h1 {
-      font-size: clamp(38px, 6vw, 68px); font-weight: 800;
-      letter-spacing: -0.04em; line-height: 1.05; margin-bottom: 18px;
+      font-size: clamp(32px, 5.6vw, 66px); font-weight: 800;
+      letter-spacing: -0.04em; line-height: 1.06; margin-bottom: 16px;
     }
     .hero p {
-      font-size: clamp(16px, 2vw, 20px); line-height: 1.55;
-      color: rgba(255,255,255,0.82); max-width: 640px; margin: 0 auto 30px;
+      font-size: clamp(15px, 1.9vw, 19.5px); line-height: 1.55;
+      color: rgba(255,255,255,0.84); max-width: 640px; margin: 0 auto 28px;
     }
+    .hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
     .trust-strip {
-      display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 24px;
-      font-size: 12.5px; font-weight: 600; color: rgba(255,255,255,0.7);
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 20px;
+      font-size: 12.5px; font-weight: 600; color: rgba(255,255,255,0.74);
       margin-top: 28px;
     }
     .scroll-cue {
-      position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%);
-      z-index: 2; font-size: 12px; font-weight: 600; letter-spacing: 0.08em;
-      text-transform: uppercase; color: rgba(255,255,255,0.65);
+      position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%);
+      z-index: 2; font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+      text-transform: uppercase; color: rgba(255,255,255,0.62);
       animation: bounce 2s infinite;
     }
     @keyframes bounce {
       0%, 100% { transform: translate(-50%, 0); }
-      50% { transform: translate(-50%, 7px); }
+      50% { transform: translate(-50%, 6px); }
     }
 
-    /* SCROLL-DRIVEN ZOOM CHAPTERS */
+    /* CHAPTERS */
     .chapter {
-      position: relative; height: 100vh; min-height: 620px;
+      position: relative; min-height: 92svh;
       overflow: hidden; display: flex; align-items: center;
-      padding: 0 7vw;
+      padding: 80px clamp(18px, 7vw, 110px);
     }
     .chapter:nth-child(even) { justify-content: flex-end; }
     .chapter-bg {
       position: absolute; inset: 0;
       background-size: cover; background-position: center;
-      transform: scale(1.0);
-      transition: transform 0.15s linear;
-      will-change: transform;
+      transform: scale(1.0); will-change: transform;
     }
     .chapter-scrim {
       position: absolute; inset: 0;
-      background: linear-gradient(90deg, rgba(6,9,20,0.86) 0%, rgba(6,9,20,0.45) 55%, rgba(6,9,20,0.28) 100%);
+      background: linear-gradient(90deg, rgba(6,9,20,0.88) 0%, rgba(6,9,20,0.52) 55%, rgba(6,9,20,0.3) 100%);
     }
     .chapter:nth-child(even) .chapter-scrim {
-      background: linear-gradient(270deg, rgba(6,9,20,0.86) 0%, rgba(6,9,20,0.45) 55%, rgba(6,9,20,0.28) 100%);
+      background: linear-gradient(270deg, rgba(6,9,20,0.88) 0%, rgba(6,9,20,0.52) 55%, rgba(6,9,20,0.3) 100%);
     }
     .chapter-card {
-      position: relative; z-index: 3; max-width: 500px;
-      background: rgba(15, 23, 42, 0.72);
-      border: 1px solid rgba(255,255,255,0.16);
-      backdrop-filter: blur(18px);
-      padding: 36px; border-radius: 14px;
+      position: relative; z-index: 3; width: 100%; max-width: 510px;
+      background: var(--surface); border: 1px solid var(--border);
+      backdrop-filter: blur(18px); padding: clamp(22px, 3vw, 36px); border-radius: 14px;
       box-shadow: 0 32px 80px rgba(0,0,0,0.45);
-      opacity: 0; transform: translateY(28px);
-      transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+      opacity: 0; transform: translateY(24px);
+      transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .chapter.in-view .chapter-card {
-      opacity: 1; transform: translateY(0);
-    }
+    .chapter.in-view .chapter-card { opacity: 1; transform: translateY(0); }
     .chapter-num {
       font-size: 11px; font-weight: 800; letter-spacing: 0.12em;
-      text-transform: uppercase; color: #60a5fa; margin-bottom: 10px;
+      text-transform: uppercase; color: #60a5fa; margin-bottom: 8px;
     }
     .chapter-card h2 {
-      font-size: clamp(28px, 3.2vw, 40px); font-weight: 800;
-      letter-spacing: -0.03em; line-height: 1.08; margin-bottom: 12px;
+      font-size: clamp(24px, 3vw, 38px); font-weight: 800;
+      letter-spacing: -0.03em; line-height: 1.08; margin-bottom: 10px;
     }
     .chapter-card p {
-      font-size: 14.5px; line-height: 1.6; color: rgba(255,255,255,0.8);
-      margin-bottom: 18px;
+      font-size: 14.5px; line-height: 1.58; color: rgba(255,255,255,0.82); margin-bottom: 16px;
     }
-    .chapter-list {
-      list-style: none; display: grid; gap: 8px; margin-bottom: 24px;
-    }
+    .chapter-list { list-style: none; display: grid; gap: 8px; margin-bottom: 22px; }
     .chapter-list li {
-      font-size: 13.5px; color: #e2e8f0; display: flex; gap: 9px; align-items: flex-start;
+      font-size: 13.5px; color: #e2e8f0; display: flex; gap: 9px; align-items: flex-start; line-height: 1.4;
     }
-    .chapter-list li::before {
-      content: "◆"; color: #60a5fa; font-size: 10px; margin-top: 3px; flex-shrink: 0;
+    .chapter-list li::before { content: "◆"; color: #60a5fa; font-size: 10px; margin-top: 3px; flex-shrink: 0; }
+    .card-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    /* INFO BANDS (MISSION + GREEN CLEANING) */
+    .info-band {
+      padding: clamp(56px, 8vw, 96px) clamp(20px, 7vw, 110px);
+      background: #0b1122;
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
+    .info-band.green-band {
+      background: linear-gradient(180deg, #071916 0%, #060914 100%);
+    }
+    .info-inner { max-width: 1120px; margin: 0 auto; }
+    .info-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 28px;
+    }
+    .info-tile {
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 12px; padding: 24px;
+    }
+    .info-tile strong { display: block; font-size: 22px; color: #60a5fa; margin-bottom: 6px; }
+    .green-band .info-tile strong { color: #34d399; }
+    .info-tile p { font-size: 14px; color: rgba(255,255,255,0.78); line-height: 1.5; }
+    .section-eyebrow {
+      font-size: 11.5px; font-weight: 800; letter-spacing: 0.1em;
+      text-transform: uppercase; color: #60a5fa; margin-bottom: 10px;
+    }
+    .green-band .section-eyebrow { color: #34d399; }
+    .info-band h2 {
+      font-size: clamp(26px, 3.6vw, 42px); font-weight: 800; letter-spacing: -0.03em; margin-bottom: 12px;
+    }
+    .info-lead {
+      font-size: clamp(15px, 1.8vw, 18px); color: rgba(255,255,255,0.82); max-width: 720px; line-height: 1.6;
     }
 
     /* FOOTER CTA */
     .cta-footer {
-      padding: 110px 24px; text-align: center;
-      background: radial-gradient(circle at 50% 0%, rgba(17,68,242,0.32), transparent 60%), #060914;
+      padding: clamp(64px, 9vw, 110px) 24px; text-align: center;
+      background: radial-gradient(circle at 50% 0%, rgba(17,68,242,0.34), transparent 60%), #060914;
       border-top: 1px solid rgba(255,255,255,0.08);
     }
-    .cta-footer h2 {
-      font-size: clamp(30px, 4vw, 48px); font-weight: 800;
-      letter-spacing: -0.03em; margin-bottom: 14px;
+    .cta-footer h2 { font-size: clamp(28px, 4vw, 46px); font-weight: 800; letter-spacing: -0.03em; margin-bottom: 12px; }
+    .cta-footer p { color: rgba(255,255,255,0.76); max-width: 540px; margin: 0 auto 26px; font-size: 15.5px; line-height: 1.55; }
+    .cta-meta { margin-top: 22px; font-size: 13px; color: rgba(255,255,255,0.58); line-height: 1.6; }
+
+    /* MODAL (SERVICE DETAILS + QUOTE FORM) */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 100;
+      background: rgba(3, 6, 15, 0.78); backdrop-filter: blur(10px);
+      display: none; align-items: center; justify-content: center; padding: 16px;
     }
-    .cta-footer p {
-      color: rgba(255,255,255,0.75); max-width: 540px; margin: 0 auto 28px;
-      font-size: 16px; line-height: 1.55;
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #0f172a; color: #fff;
+      border: 1px solid rgba(255,255,255,0.16);
+      width: 100%; max-width: 600px; max-height: 90svh; overflow-y: auto;
+      border-radius: 14px; padding: clamp(22px, 3vw, 32px);
+      box-shadow: 0 36px 90px rgba(0,0,0,0.55);
+      position: relative;
     }
-    .cta-meta {
-      margin-top: 22px; font-size: 13px; color: rgba(255,255,255,0.55);
+    .modal-close {
+      position: absolute; top: 16px; right: 16px;
+      background: rgba(255,255,255,0.1); border: none; color: #fff;
+      width: 34px; height: 34px; border-radius: 50%; font-size: 18px; cursor: pointer;
+    }
+    .modal h3 { font-size: clamp(22px, 2.8vw, 28px); font-weight: 800; letter-spacing: -0.02em; margin-bottom: 10px; padding-right: 36px; }
+    .modal p.lead { font-size: 14.5px; color: rgba(255,255,255,0.8); line-height: 1.6; margin-bottom: 16px; }
+    .modal-tags { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 18px; }
+    .tag {
+      font-size: 11.5px; font-weight: 600; padding: 4px 10px; border-radius: 999px;
+      background: rgba(96,165,250,0.16); color: #93c5fd; border: 1px solid rgba(96,165,250,0.28);
     }
 
-    @media (max-width: 768px) {
-      .dot-nav, .nav-link.hide-sm { display: none; }
-      .chapter { padding: 0 20px; justify-content: center !important; }
-      .chapter-card { padding: 26px; }
+    /* FORM */
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { font-size: 12px; font-weight: 600; color: #cbd5e1; }
+    .field input, .field select, .field textarea {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 7px; padding: 10px 12px; color: #fff; font: inherit; font-size: 14px;
+    }
+    .field select option { background: #0f172a; color: #fff; }
+    .field textarea { min-height: 84px; resize: vertical; }
+    .form-success {
+      background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.4);
+      padding: 16px; border-radius: 9px; color: #a7f3d0; font-size: 14px; line-height: 1.5;
+      display: none; margin-top: 12px;
+    }
+
+    /* RESPONSIVE: TABLET PORTRAIT & LANDSCAPE */
+    @media (max-width: 1024px) {
+      .nav-links { gap: 16px; }
+      .info-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 860px) {
+      .nav-links, .nav-right .btn-ghost, .dot-nav { display: none; }
+      .menu-toggle { display: inline-flex; }
+      .chapter { justify-content: center !important; padding: 64px 20px; }
+      .chapter-scrim, .chapter:nth-child(even) .chapter-scrim {
+        background: rgba(6,9,20,0.68);
+      }
+      .info-grid { grid-template-columns: 1fr; }
+    }
+    /* MOBILE PORTRAIT */
+    @media (max-width: 560px) {
+      .brand-sub { display: none; }
+      .nav-right .btn-primary { padding: 8px 12px; font-size: 12px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .chapter-card .card-actions .btn-primary,
+      .chapter-card .card-actions .btn-ghost { width: 100%; justify-content: center; }
+    }
+    /* MOBILE / TABLET LANDSCAPE (SHORT HEIGHT) */
+    @media (max-height: 520px) and (orientation: landscape) {
+      .hero { min-height: auto; padding: calc(var(--nav-h) + 20px) 24px 36px; }
+      .scroll-cue { display: none; }
+      .chapter { min-height: auto; padding: 48px 5vw; }
+      .chapter-card { max-width: 580px; }
     }
   </style>
 </head>
 <body>
 
+  <!-- NAVBAR -->
   <header class="navbar">
     <a class="brand" href="#top">
       <div class="brand-mark">JNS</div>
-      <div class="brand-name">JNS <span>Cleaning</span></div>
+      <div>
+        <div class="brand-name">JNS <span>Cleaning</span></div>
+        <div class="brand-sub">Ann Arbor · 30+ Years</div>
+      </div>
     </a>
+    <nav class="nav-links">
+      <a href="#commercial-cleaning">Services</a>
+      <a href="#mission">Mission</a>
+      <a href="#green-cleaning">Green Cleaning</a>
+      <a href="#contact">Contact</a>
+    </nav>
     <div class="nav-right">
-      <a class="nav-link hide-sm" href="index.html">← View Option A (Cutaway)</a>
-      <a class="nav-link hide-sm" href="tel:+17342226243">(734) 222-6243</a>
-      <a class="btn-primary" href="https://www.jnscleaning.com/contact/" target="_blank" rel="noopener">Request a Walkthrough</a>
+      <a class="btn-ghost" href="tel:+17342226243">(734) 222-6243</a>
+      <button class="btn-primary" data-open-quote="General Walkthrough">Get a Quote</button>
+      <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">☰</button>
     </div>
   </header>
 
-  <div class="progress-bar" id="progressBar"></div>
+  <!-- MOBILE MENU -->
+  <div class="mobile-drawer" id="mobileDrawer">
+    <a href="#commercial-cleaning">Services (All 8)</a>
+    <a href="#mission">Our Mission</a>
+    <a href="#green-cleaning">Green Cleaning</a>
+    <a href="tel:+17342226243">Call (734) 222-6243</a>
+    <button data-open-quote="General Walkthrough">Request a Walkthrough</button>
+  </div>
 
+  <div class="progress-bar" id="progressBar"></div>
   <nav class="dot-nav" id="dotNav" aria-label="Service sections"></nav>
 
   <!-- HERO -->
@@ -235,8 +372,11 @@
     <div class="hero-content">
       <div class="eyebrow"><span class="dot"></span> Mission First · Ann Arbor &amp; Metro Detroit</div>
       <h1>Cleaner, healthier &amp; safer spaces—every single morning.</h1>
-      <p>Over 30 years as a family-owned facility maintenance partner. Scroll to walk through all eight integrated JNS Cleaning services.</p>
-      <a class="btn-primary" href="#commercial-cleaning" style="padding:13px 26px;font-size:14.5px;">Start the Walkthrough ↓</a>
+      <p>Over 30 years as a family-owned facility maintenance partner. Explore all eight integrated JNS Cleaning services—designed seamlessly around your building.</p>
+      <div class="hero-actions">
+        <a class="btn-primary" href="#commercial-cleaning" style="padding:13px 24px;font-size:14.5px;">Explore Services ↓</a>
+        <button class="btn-ghost" data-open-quote="General Walkthrough" style="padding:13px 24px;font-size:14.5px;">Request a Walkthrough</button>
+      </div>
       <div class="trust-strip">
         <span>30+ Years Family-Owned</span>
         <span>·</span>
@@ -250,25 +390,146 @@
     <div class="scroll-cue">Scroll to zoom ↓</div>
   </section>
 
-  <!-- CHAPTERS MOUNTED BY JS -->
-  <div id="chapters"></div>
+  <!-- ALL 8 SERVICE CHAPTERS -->
+  <main id="chapters"></main>
+
+  <!-- MISSION & STORY SECTION -->
+  <section class="info-band" id="mission">
+    <div class="info-inner">
+      <div class="section-eyebrow">Our Mission &amp; Story</div>
+      <h2>Built on integrity, relationships, and 30+ years in Ann Arbor.</h2>
+      <p class="info-lead">“To provide cleaner, healthier and safer work environments that make a difference in the lives of our clients, our people and the communities we serve.”</p>
+      <div class="info-grid">
+        <div class="info-tile">
+          <strong>30+ Years</strong>
+          <p>Family-owned and operated across Ann Arbor, Metro Detroit, and Southeast Michigan.</p>
+        </div>
+        <div class="info-tile">
+          <strong>One Partner</strong>
+          <p>All 8 facility services coordinated under one accountable management team.</p>
+        </div>
+        <div class="info-tile">
+          <strong>Custom SOPs</strong>
+          <p>Every building gets a tailored scope—never a cookie-cutter checklist.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GREEN CLEANING SECTION -->
+  <section class="info-band green-band" id="green-cleaning">
+    <div class="info-inner">
+      <div class="section-eyebrow">Sustainability</div>
+      <h2>Tailored Green Cleaning programs for healthier indoor air.</h2>
+      <p class="info-lead">We pair eco-certified products, microfiber systems, and recycling initiatives to protect both your team and the environment.</p>
+      <div class="info-grid">
+        <div class="info-tile">
+          <strong>Eco-Certified</strong>
+          <p>Low-VOC, environmentally responsible cleaning agents safe for high-occupancy spaces.</p>
+        </div>
+        <div class="info-tile">
+          <strong>HEPA Filtration</strong>
+          <p>High-efficiency particulate capture to improve air quality in offices and healthcare facilities.</p>
+        </div>
+        <div class="info-tile">
+          <strong>Waste Reduction</strong>
+          <p>Structured recycling handling and smart consumable dispensing that minimizes waste.</p>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <!-- FOOTER CTA -->
-  <footer class="cta-footer">
+  <footer class="cta-footer" id="contact">
     <h2>One partner for your entire facility.</h2>
     <p>Let’s walk your Ann Arbor or Southeast Michigan building and build a custom, mission-driven cleaning program around your schedule.</p>
-    <a class="btn-primary" href="https://www.jnscleaning.com/contact/" target="_blank" rel="noopener" style="padding:14px 28px;font-size:15px;">Schedule a Walkthrough</a>
-    <div class="cta-meta">3909 Research Park Dr, Ste 100, Ann Arbor, MI 48108 · (734) 222-6243</div>
+    <div class="hero-actions">
+      <button class="btn-primary" data-open-quote="General Walkthrough" style="padding:14px 28px;font-size:15px;">Schedule a Walkthrough</button>
+      <a class="btn-ghost" href="tel:+17342226243" style="padding:14px 28px;font-size:15px;">Call (734) 222-6243</a>
+    </div>
+    <div class="cta-meta">
+      3909 Research Park Dr, Ste 100, Ann Arbor, MI 48108 · (734) 222-6243<br />
+      © JNS Cleaning · All 8 Services Integrated
+    </div>
   </footer>
+
+  <!-- SERVICE DETAIL MODAL -->
+  <div class="modal-backdrop" id="serviceModal">
+    <div class="modal">
+      <button class="modal-close" data-close-modal aria-label="Close">×</button>
+      <div class="section-eyebrow" id="svcModalNum">01 / 08 · JNS Service</div>
+      <h3 id="svcModalTitle">Commercial Cleaning</h3>
+      <p class="lead" id="svcModalLong"></p>
+      <div class="modal-tags" id="svcModalTags"></div>
+      <ul class="chapter-list" id="svcModalList"></ul>
+      <div class="card-actions" style="margin-top:20px;">
+        <button class="btn-primary" id="svcQuoteBtn">Request Quote for This Service</button>
+        <button class="btn-ghost" data-close-modal>Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUOTE / WALKTHROUGH FORM MODAL -->
+  <div class="modal-backdrop" id="quoteModal">
+    <div class="modal">
+      <button class="modal-close" data-close-modal aria-label="Close">×</button>
+      <div class="section-eyebrow">Request a Walkthrough</div>
+      <h3>Tell us about your facility</h3>
+      <p class="lead">We’ll follow up within one business day to schedule an on-site walkthrough in Ann Arbor or Metro Detroit.</p>
+      <form id="quoteForm">
+        <div class="form-grid">
+          <div class="field">
+            <label for="qName">Full Name *</label>
+            <input id="qName" type="text" required placeholder="Jane Doe" />
+          </div>
+          <div class="field">
+            <label for="qCompany">Company / Property</label>
+            <input id="qCompany" type="text" placeholder="Ann Arbor Office Park" />
+          </div>
+          <div class="field">
+            <label for="qEmail">Email *</label>
+            <input id="qEmail" type="email" required placeholder="you@company.com" />
+          </div>
+          <div class="field">
+            <label for="qPhone">Phone</label>
+            <input id="qPhone" type="tel" placeholder="(734) 555-0199" />
+          </div>
+          <div class="field full">
+            <label for="qService">Primary Service</label>
+            <select id="qService">
+              <option>General Walkthrough</option>
+              <option>Commercial Cleaning</option>
+              <option>Floor Care</option>
+              <option>Carpet Care</option>
+              <option>Apartment Cleaning</option>
+              <option>Event Services</option>
+              <option>Construction Cleaning</option>
+              <option>Window Cleaning</option>
+              <option>Supply Management</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label for="qMsg">Facility Details / Schedule</label>
+            <textarea id="qMsg" placeholder="Square footage, frequency (nightly / weekly), or target start date..."></textarea>
+          </div>
+        </div>
+        <button type="submit" class="btn-primary" style="width:100%;padding:12px;">Submit Request</button>
+        <div class="form-success" id="formSuccess">
+          <strong>Thank you!</strong> Your walkthrough request has been captured for this demo. On the live site, this submits directly to JNS Cleaning’s intake inbox.
+        </div>
+      </form>
+    </div>
+  </div>
 
   <script>
     const SERVICES = [
       {
         id: "commercial-cleaning",
         title: "Commercial Cleaning",
-        url: "https://www.jnscleaning.com/services/commercial-cleaning/",
         img: "https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=1920&q=80",
         desc: "Tailored nightly and day-porter janitorial programs for offices, healthcare, manufacturing, educational, and multi-tenant facilities.",
+        long: "We design commercial cleaning schedules around your building's traffic patterns, security protocols, and health standards—delivering consistent, inspected quality every shift.",
+        ideal: ["Offices", "Healthcare", "Manufacturing", "Multi-Tenant", "Schools"],
         bullets: [
           "High-touch disinfection & workstation care",
           "Breakroom, restroom & conference room resets",
@@ -279,9 +540,10 @@
       {
         id: "floor-care",
         title: "Floor Care",
-        url: "https://www.jnscleaning.com/services/floor-care/",
         img: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1920&q=80",
-        desc: "Personalized hard floor maintenance plans designed to protect your investment and keep lobbies spotless and slip-safe.",
+        desc: "Personalized hard floor maintenance plans protecting your investment and keeping lobbies spotless and slip-safe.",
+        long: "From routine auto-scrubbing to deep strip-and-wax cycles, JNS protects VCT, tile, stone, and concrete surfaces so your entrances make a sharp first impression.",
+        ideal: ["Lobbies", "Retail", "Medical Suites", "Warehouses"],
         bullets: [
           "Auto-scrubbing, stripping & high-gloss waxing",
           "Routine buffing & burnishing schedules",
@@ -292,9 +554,10 @@
       {
         id: "carpet-care",
         title: "Carpet Care",
-        url: "https://www.jnscleaning.com/services/carpet-care/",
         img: "https://images.unsplash.com/photo-1524758631624-e2822e304c36?auto=format&fit=crop&w=1920&q=80",
         desc: "Facility-specific carpet care—never one-size-fits-all—extending carpet lifespan and improving indoor air quality.",
+        long: "Our technicians match extraction or low-moisture encapsulation methods to your carpet fiber and drying window, keeping suites fresh with minimal downtime.",
+        ideal: ["Corporate Suites", "Hotels", "Universities", "Apartments"],
         bullets: [
           "Hot water extraction & deep steam cleaning",
           "Low-moisture encapsulation for rapid drying",
@@ -305,9 +568,10 @@
       {
         id: "apartment-cleaning",
         title: "Apartment Cleaning",
-        url: "https://www.jnscleaning.com/services/apartment-cleaning/",
         img: "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=1920&q=80",
         desc: "Fast, reliable unit turnovers for apartment communities and student housing across Ann Arbor.",
+        long: "Peak leasing season requires speed without cutting corners. We handle bulk student housing turns, emergency cleans, and nightly hallway upkeep under one roof.",
+        ideal: ["Student Housing", "Multifamily", "Senior Living", "Leasing Offices"],
         bullets: [
           "Move-in / move-out & student housing turns",
           "Short-notice & emergency turnarounds",
@@ -318,9 +582,10 @@
       {
         id: "event-services",
         title: "Event Services",
-        url: "https://www.jnscleaning.com/services/event-services/",
         img: "https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=1920&q=80",
         desc: "Pre-event prep, live-event porter attendants, and post-event reset for conferences, concerts, festivals, and athletic venues.",
+        long: "Keep guests comfortable from doors-open to final teardown with trained event crews who manage restrooms, waste stations, spills, and rapid post-event recovery.",
+        ideal: ["Conferences", "Concerts", "Athletic Venues", "Festivals"],
         bullets: [
           "Pre-event setup cleanliness",
           "Continuous restroom & waste porter coverage",
@@ -331,9 +596,10 @@
       {
         id: "construction-cleaning",
         title: "Construction Cleaning",
-        url: "https://www.jnscleaning.com/services/construction-cleaning/",
         img: "https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=1920&q=80",
         desc: "Multi-phase commercial construction cleanup built around project schedules and job-site safety standards.",
+        long: "We coordinate directly with superintendents to deliver phased rough, intermediate, and final handover cleans on time—so your new build is move-in ready.",
+        ideal: ["General Contractors", "New Builds", "Renovations", "Tenant Build-Outs"],
         bullets: [
           "Phase 1: Rough debris & dust removal",
           "Phase 2: Intermediate detail cleaning",
@@ -344,9 +610,10 @@
       {
         id: "window-cleaning",
         title: "Window Cleaning",
-        url: "https://www.jnscleaning.com/services/window-cleaning/",
         img: "https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1920&q=80",
         desc: "Streak-free interior and exterior glass care keeping storefronts, lobbies, and office campuses bright and welcoming.",
+        long: "Maximize natural light and curb appeal with recurring interior/exterior window washing, frame detailing, and glass partition polishing.",
+        ideal: ["Storefronts", "Office Campuses", "Lobbies", "Glass Atriums"],
         bullets: [
           "Crystal-clear interior & exterior glass",
           "Sills, frames & tracks detailed",
@@ -357,9 +624,10 @@
       {
         id: "supply-management",
         title: "Supply Management",
-        url: "https://www.jnscleaning.com/services/supply-management/",
         img: "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=1920&q=80",
         desc: "A worry-free consumable inventory and restocking program driven by management oversight so you never run out.",
+        long: "Eliminate emergency supply runs. JNS tracks stock levels, manages reorders, and keeps every restroom and breakroom consistently replenished.",
+        ideal: ["High-Traffic Buildings", "Corporate Campuses", "Healthcare", "Schools"],
         bullets: [
           "Paper towels, bath tissue & facial tissue",
           "Hand soap, sanitizer & dispenser upkeep",
@@ -384,7 +652,10 @@
           <h2>${s.title}</h2>
           <p>${s.desc}</p>
           <ul class="chapter-list">${s.bullets.map((b) => `<li>${b}</li>`).join("")}</ul>
-          <a class="btn-primary" href="${s.url}" target="_blank" rel="noopener">Explore ${s.title} →</a>
+          <div class="card-actions">
+            <button class="btn-primary" data-open-service="${i}">Full Scope Details →</button>
+            <button class="btn-ghost" data-open-quote="${s.title}">Get a Quote</button>
+          </div>
         </div>
       `;
       chaptersEl.appendChild(sec);
@@ -395,12 +666,78 @@
       dotNav.appendChild(dot);
     });
 
+    // Mobile drawer toggle
+    const menuToggle = document.getElementById("menuToggle");
+    const mobileDrawer = document.getElementById("mobileDrawer");
+    menuToggle.addEventListener("click", () => mobileDrawer.classList.toggle("open"));
+    mobileDrawer.querySelectorAll("a, button").forEach((el) => {
+      el.addEventListener("click", () => mobileDrawer.classList.remove("open"));
+    });
+
+    // Modals
+    const serviceModal = document.getElementById("serviceModal");
+    const quoteModal = document.getElementById("quoteModal");
+    const qService = document.getElementById("qService");
+    const formSuccess = document.getElementById("formSuccess");
+
+    function closeAllModals() {
+      serviceModal.classList.remove("open");
+      quoteModal.classList.remove("open");
+      document.body.classList.remove("modal-open");
+    }
+
+    document.addEventListener("click", (e) => {
+      const svcBtn = e.target.closest("[data-open-service]");
+      if (svcBtn) {
+        const i = Number(svcBtn.dataset.openService);
+        const s = SERVICES[i];
+        document.getElementById("svcModalNum").textContent = `0${i + 1} / 08 · JNS Service`;
+        document.getElementById("svcModalTitle").textContent = s.title;
+        document.getElementById("svcModalLong").textContent = s.long;
+        document.getElementById("svcModalTags").innerHTML = s.ideal.map((t) => `<span class="tag">${t}</span>`).join("");
+        document.getElementById("svcModalList").innerHTML = s.bullets.map((b) => `<li>${b}</li>`).join("");
+        document.getElementById("svcQuoteBtn").onclick = () => {
+          closeAllModals();
+          openQuote(s.title);
+        };
+        serviceModal.classList.add("open");
+        document.body.classList.add("modal-open");
+      }
+
+      const quoteBtn = e.target.closest("[data-open-quote]");
+      if (quoteBtn) {
+        openQuote(quoteBtn.dataset.openQuote);
+      }
+
+      if (e.target.matches("[data-close-modal]") || e.target === serviceModal || e.target === quoteModal) {
+        closeAllModals();
+      }
+    });
+
+    function openQuote(serviceName) {
+      qService.value = serviceName || "General Walkthrough";
+      formSuccess.style.display = "none";
+      quoteModal.classList.add("open");
+      document.body.classList.add("modal-open");
+    }
+
+    document.getElementById("quoteForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      formSuccess.style.display = "block";
+      e.target.reset();
+    });
+
+    // Escape closes modals
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeAllModals();
+    });
+
+    // Intersection Observer + Scroll-driven zoom
     const chapters = Array.from(document.querySelectorAll(".chapter"));
     const dots = Array.from(dotNav.querySelectorAll("a"));
     const progressBar = document.getElementById("progressBar");
     const heroBg = document.getElementById("heroBg");
 
-    // Reveal cards smoothly on intersection
     const io = new IntersectionObserver((entries) => {
       entries.forEach((e) => {
         if (e.isIntersecting) {
@@ -409,27 +746,22 @@
           dots.forEach((d, i) => d.classList.toggle("active", i === idx));
         }
       });
-    }, { threshold: 0.35 });
+    }, { threshold: 0.25 });
     chapters.forEach((c) => io.observe(c));
 
-    // Continuous scroll-driven zoom effect
     window.addEventListener("scroll", () => {
       const sy = window.scrollY;
       const max = document.documentElement.scrollHeight - window.innerHeight;
       progressBar.style.width = ((sy / Math.max(1, max)) * 100) + "%";
 
-      // Hero subtle push-in
       if (sy < window.innerHeight * 1.2) {
-        const p = sy / window.innerHeight;
-        heroBg.style.transform = `scale(${1.06 + p * 0.14})`;
+        heroBg.style.transform = `scale(${1.06 + (sy / window.innerHeight) * 0.14})`;
       }
 
-      // Dynamic zoom on each chapter background
       chapters.forEach((c) => {
         const rect = c.getBoundingClientRect();
         const prog = 1 - Math.min(1, Math.max(0, (rect.top + rect.height) / (window.innerHeight + rect.height)));
-        const bg = c.querySelector(".chapter-bg");
-        bg.style.transform = `scale(${1.0 + prog * 0.18})`;
+        c.querySelector(".chapter-bg").style.transform = `scale(${1.0 + prog * 0.16})`;
       });
     }, { passive: true });
   </script>
