@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JNS Cleaning — Cinematic Walkthrough (Option B)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --blue: #1144f2;
+      --blue-glow: #3b82f6;
+      --green: #10b981;
+      --ink: #0f172a;
+      --white: #ffffff;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #060914;
+      color: var(--white);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* TOP NAV */
+    .navbar {
+      position: fixed; top: 0; left: 0; right: 0; height: 68px; z-index: 60;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 36px;
+      background: rgba(6, 9, 20, 0.55);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #fff; }
+    .brand-mark {
+      width: 34px; height: 34px; border-radius: 7px;
+      background: var(--blue); display: grid; place-items: center;
+      font-weight: 800; font-size: 13px; letter-spacing: 0.04em;
+    }
+    .brand-name { font-weight: 800; font-size: 18px; letter-spacing: -0.03em; }
+    .brand-name span { color: #60a5fa; }
+    .nav-right { display: flex; align-items: center; gap: 16px; }
+    .nav-link {
+      font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.8);
+      text-decoration: none; transition: color 0.2s;
+    }
+    .nav-link:hover { color: #fff; }
+    .btn-primary {
+      background: var(--blue); color: #fff; border: none;
+      padding: 10px 18px; border-radius: 6px; font-weight: 600; font-size: 13px;
+      cursor: pointer; text-decoration: none; transition: background 0.2s, transform 0.15s;
+    }
+    .btn-primary:hover { background: #2557ff; transform: translateY(-1px); }
+
+    /* SCROLL PROGRESS BAR */
+    .progress-bar {
+      position: fixed; top: 68px; left: 0; height: 2.5px; width: 0%;
+      background: linear-gradient(90deg, #1144f2, #60a5fa, #10b981);
+      z-index: 65; transition: width 0.08s linear;
+    }
+
+    /* RIGHT DOT NAVIGATION */
+    .dot-nav {
+      position: fixed; right: 24px; top: 50%; transform: translateY(-50%);
+      z-index: 50; display: flex; flex-direction: column; gap: 10px;
+    }
+    .dot-nav a {
+      width: 9px; height: 9px; border-radius: 50%;
+      background: rgba(255,255,255,0.28);
+      border: 1px solid rgba(255,255,255,0.35);
+      transition: transform 0.2s, background 0.2s;
+      display: block;
+    }
+    .dot-nav a.active, .dot-nav a:hover {
+      background: #60a5fa; transform: scale(1.45);
+    }
+
+    /* HERO */
+    .hero {
+      position: relative; height: 100vh; min-height: 640px;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden; text-align: center; padding: 0 24px;
+    }
+    .hero-bg {
+      position: absolute; inset: -6%;
+      background:
+        linear-gradient(180deg, rgba(6,9,20,0.62) 0%, rgba(6,9,20,0.45) 50%, rgba(6,9,20,0.92) 100%),
+        url('https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1920&q=80') center/cover no-repeat;
+      transform: scale(1.06);
+      will-change: transform;
+    }
+    .hero-content {
+      position: relative; z-index: 2; max-width: 820px;
+    }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.18);
+      backdrop-filter: blur(8px);
+      padding: 6px 14px; border-radius: 999px;
+      font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+      color: #93c5fd; margin-bottom: 22px;
+    }
+    .eyebrow .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+    .hero h1 {
+      font-size: clamp(38px, 6vw, 68px); font-weight: 800;
+      letter-spacing: -0.04em; line-height: 1.05; margin-bottom: 18px;
+    }
+    .hero p {
+      font-size: clamp(16px, 2vw, 20px); line-height: 1.55;
+      color: rgba(255,255,255,0.82); max-width: 640px; margin: 0 auto 30px;
+    }
+    .trust-strip {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 24px;
+      font-size: 12.5px; font-weight: 600; color: rgba(255,255,255,0.7);
+      margin-top: 28px;
+    }
+    .scroll-cue {
+      position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%);
+      z-index: 2; font-size: 12px; font-weight: 600; letter-spacing: 0.08em;
+      text-transform: uppercase; color: rgba(255,255,255,0.65);
+      animation: bounce 2s infinite;
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translate(-50%, 0); }
+      50% { transform: translate(-50%, 7px); }
+    }
+
+    /* SCROLL-DRIVEN ZOOM CHAPTERS */
+    .chapter {
+      position: relative; height: 100vh; min-height: 620px;
+      overflow: hidden; display: flex; align-items: center;
+      padding: 0 7vw;
+    }
+    .chapter:nth-child(even) { justify-content: flex-end; }
+    .chapter-bg {
+      position: absolute; inset: 0;
+      background-size: cover; background-position: center;
+      transform: scale(1.0);
+      transition: transform 0.15s linear;
+      will-change: transform;
+    }
+    .chapter-scrim {
+      position: absolute; inset: 0;
+      background: linear-gradient(90deg, rgba(6,9,20,0.86) 0%, rgba(6,9,20,0.45) 55%, rgba(6,9,20,0.28) 100%);
+    }
+    .chapter:nth-child(even) .chapter-scrim {
+      background: linear-gradient(270deg, rgba(6,9,20,0.86) 0%, rgba(6,9,20,0.45) 55%, rgba(6,9,20,0.28) 100%);
+    }
+    .chapter-card {
+      position: relative; z-index: 3; max-width: 500px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(255,255,255,0.16);
+      backdrop-filter: blur(18px);
+      padding: 36px; border-radius: 14px;
+      box-shadow: 0 32px 80px rgba(0,0,0,0.45);
+      opacity: 0; transform: translateY(28px);
+      transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .chapter.in-view .chapter-card {
+      opacity: 1; transform: translateY(0);
+    }
+    .chapter-num {
+      font-size: 11px; font-weight: 800; letter-spacing: 0.12em;
+      text-transform: uppercase; color: #60a5fa; margin-bottom: 10px;
+    }
+    .chapter-card h2 {
+      font-size: clamp(28px, 3.2vw, 40px); font-weight: 800;
+      letter-spacing: -0.03em; line-height: 1.08; margin-bottom: 12px;
+    }
+    .chapter-card p {
+      font-size: 14.5px; line-height: 1.6; color: rgba(255,255,255,0.8);
+      margin-bottom: 18px;
+    }
+    .chapter-list {
+      list-style: none; display: grid; gap: 8px; margin-bottom: 24px;
+    }
+    .chapter-list li {
+      font-size: 13.5px; color: #e2e8f0; display: flex; gap: 9px; align-items: flex-start;
+    }
+    .chapter-list li::before {
+      content: "◆"; color: #60a5fa; font-size: 10px; margin-top: 3px; flex-shrink: 0;
+    }
+
+    /* FOOTER CTA */
+    .cta-footer {
+      padding: 110px 24px; text-align: center;
+      background: radial-gradient(circle at 50% 0%, rgba(17,68,242,0.32), transparent 60%), #060914;
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
+    .cta-footer h2 {
+      font-size: clamp(30px, 4vw, 48px); font-weight: 800;
+      letter-spacing: -0.03em; margin-bottom: 14px;
+    }
+    .cta-footer p {
+      color: rgba(255,255,255,0.75); max-width: 540px; margin: 0 auto 28px;
+      font-size: 16px; line-height: 1.55;
+    }
+    .cta-meta {
+      margin-top: 22px; font-size: 13px; color: rgba(255,255,255,0.55);
+    }
+
+    @media (max-width: 768px) {
+      .dot-nav, .nav-link.hide-sm { display: none; }
+      .chapter { padding: 0 20px; justify-content: center !important; }
+      .chapter-card { padding: 26px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="navbar">
+    <a class="brand" href="#top">
+      <div class="brand-mark">JNS</div>
+      <div class="brand-name">JNS <span>Cleaning</span></div>
+    </a>
+    <div class="nav-right">
+      <a class="nav-link hide-sm" href="index.html">← View Option A (Cutaway)</a>
+      <a class="nav-link hide-sm" href="tel:+17342226243">(734) 222-6243</a>
+      <a class="btn-primary" href="https://www.jnscleaning.com/contact/" target="_blank" rel="noopener">Request a Walkthrough</a>
+    </div>
+  </header>
+
+  <div class="progress-bar" id="progressBar"></div>
+
+  <nav class="dot-nav" id="dotNav" aria-label="Service sections"></nav>
+
+  <!-- HERO -->
+  <section class="hero" id="top">
+    <div class="hero-bg" id="heroBg"></div>
+    <div class="hero-content">
+      <div class="eyebrow"><span class="dot"></span> Mission First · Ann Arbor &amp; Metro Detroit</div>
+      <h1>Cleaner, healthier &amp; safer spaces—every single morning.</h1>
+      <p>Over 30 years as a family-owned facility maintenance partner. Scroll to walk through all eight integrated JNS Cleaning services.</p>
+      <a class="btn-primary" href="#commercial-cleaning" style="padding:13px 26px;font-size:14.5px;">Start the Walkthrough ↓</a>
+      <div class="trust-strip">
+        <span>30+ Years Family-Owned</span>
+        <span>·</span>
+        <span>Green Cleaning Program</span>
+        <span>·</span>
+        <span>8 Integrated Services</span>
+        <span>·</span>
+        <span>24/7 Custom Crews</span>
+      </div>
+    </div>
+    <div class="scroll-cue">Scroll to zoom ↓</div>
+  </section>
+
+  <!-- CHAPTERS MOUNTED BY JS -->
+  <div id="chapters"></div>
+
+  <!-- FOOTER CTA -->
+  <footer class="cta-footer">
+    <h2>One partner for your entire facility.</h2>
+    <p>Let’s walk your Ann Arbor or Southeast Michigan building and build a custom, mission-driven cleaning program around your schedule.</p>
+    <a class="btn-primary" href="https://www.jnscleaning.com/contact/" target="_blank" rel="noopener" style="padding:14px 28px;font-size:15px;">Schedule a Walkthrough</a>
+    <div class="cta-meta">3909 Research Park Dr, Ste 100, Ann Arbor, MI 48108 · (734) 222-6243</div>
+  </footer>
+
+  <script>
+    const SERVICES = [
+      {
+        id: "commercial-cleaning",
+        title: "Commercial Cleaning",
+        url: "https://www.jnscleaning.com/services/commercial-cleaning/",
+        img: "https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=1920&q=80",
+        desc: "Tailored nightly and day-porter janitorial programs for offices, healthcare, manufacturing, educational, and multi-tenant facilities.",
+        bullets: [
+          "High-touch disinfection & workstation care",
+          "Breakroom, restroom & conference room resets",
+          "Glass partition & entrance detailing",
+          "Eco-friendly Green Cleaning options"
+        ]
+      },
+      {
+        id: "floor-care",
+        title: "Floor Care",
+        url: "https://www.jnscleaning.com/services/floor-care/",
+        img: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1920&q=80",
+        desc: "Personalized hard floor maintenance plans designed to protect your investment and keep lobbies spotless and slip-safe.",
+        bullets: [
+          "Auto-scrubbing, stripping & high-gloss waxing",
+          "Routine buffing & burnishing schedules",
+          "Tile, grout, VCT, stone & concrete care",
+          "High-traffic lobby restoration"
+        ]
+      },
+      {
+        id: "carpet-care",
+        title: "Carpet Care",
+        url: "https://www.jnscleaning.com/services/carpet-care/",
+        img: "https://images.unsplash.com/photo-1524758631624-e2822e304c36?auto=format&fit=crop&w=1920&q=80",
+        desc: "Facility-specific carpet care—never one-size-fits-all—extending carpet lifespan and improving indoor air quality.",
+        bullets: [
+          "Hot water extraction & deep steam cleaning",
+          "Low-moisture encapsulation for rapid drying",
+          "Targeted spot & stain removal",
+          "Traffic-lane maintenance programs"
+        ]
+      },
+      {
+        id: "apartment-cleaning",
+        title: "Apartment Cleaning",
+        url: "https://www.jnscleaning.com/services/apartment-cleaning/",
+        img: "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=1920&q=80",
+        desc: "Fast, reliable unit turnovers for apartment communities and student housing across Ann Arbor.",
+        bullets: [
+          "Move-in / move-out & student housing turns",
+          "Short-notice & emergency turnarounds",
+          "Hallway, lobby & common-area nightly upkeep",
+          "Porter services & dedicated floor care"
+        ]
+      },
+      {
+        id: "event-services",
+        title: "Event Services",
+        url: "https://www.jnscleaning.com/services/event-services/",
+        img: "https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=1920&q=80",
+        desc: "Pre-event prep, live-event porter attendants, and post-event reset for conferences, concerts, festivals, and athletic venues.",
+        bullets: [
+          "Pre-event setup cleanliness",
+          "Continuous restroom & waste porter coverage",
+          "Fast post-event breakdown & deep clean",
+          "Scalable crews for corporate & stadium events"
+        ]
+      },
+      {
+        id: "construction-cleaning",
+        title: "Construction Cleaning",
+        url: "https://www.jnscleaning.com/services/construction-cleaning/",
+        img: "https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=1920&q=80",
+        desc: "Multi-phase commercial construction cleanup built around project schedules and job-site safety standards.",
+        bullets: [
+          "Phase 1: Rough debris & dust removal",
+          "Phase 2: Intermediate detail cleaning",
+          "Phase 3: Final white-glove handover clean",
+          "Adhesive, sticker & fine-dust elimination"
+        ]
+      },
+      {
+        id: "window-cleaning",
+        title: "Window Cleaning",
+        url: "https://www.jnscleaning.com/services/window-cleaning/",
+        img: "https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1920&q=80",
+        desc: "Streak-free interior and exterior glass care keeping storefronts, lobbies, and office campuses bright and welcoming.",
+        bullets: [
+          "Crystal-clear interior & exterior glass",
+          "Sills, frames & tracks detailed",
+          "Entrance doors & lobby partitions polished",
+          "Year-round scheduled maintenance"
+        ]
+      },
+      {
+        id: "supply-management",
+        title: "Supply Management",
+        url: "https://www.jnscleaning.com/services/supply-management/",
+        img: "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=1920&q=80",
+        desc: "A worry-free consumable inventory and restocking program driven by management oversight so you never run out.",
+        bullets: [
+          "Paper towels, bath tissue & facial tissue",
+          "Hand soap, sanitizer & dispenser upkeep",
+          "Air fresheners & odor-control systems",
+          "Trash liners & automated reorder tracking"
+        ]
+      }
+    ];
+
+    const chaptersEl = document.getElementById("chapters");
+    const dotNav = document.getElementById("dotNav");
+
+    SERVICES.forEach((s, i) => {
+      const sec = document.createElement("section");
+      sec.className = "chapter";
+      sec.id = s.id;
+      sec.innerHTML = `
+        <div class="chapter-bg" style="background-image:url('${s.img}')"></div>
+        <div class="chapter-scrim"></div>
+        <div class="chapter-card">
+          <div class="chapter-num">0${i + 1} / 08 · JNS Service</div>
+          <h2>${s.title}</h2>
+          <p>${s.desc}</p>
+          <ul class="chapter-list">${s.bullets.map((b) => `<li>${b}</li>`).join("")}</ul>
+          <a class="btn-primary" href="${s.url}" target="_blank" rel="noopener">Explore ${s.title} →</a>
+        </div>
+      `;
+      chaptersEl.appendChild(sec);
+
+      const dot = document.createElement("a");
+      dot.href = `#${s.id}`;
+      dot.title = s.title;
+      dotNav.appendChild(dot);
+    });
+
+    const chapters = Array.from(document.querySelectorAll(".chapter"));
+    const dots = Array.from(dotNav.querySelectorAll("a"));
+    const progressBar = document.getElementById("progressBar");
+    const heroBg = document.getElementById("heroBg");
+
+    // Reveal cards smoothly on intersection
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting) {
+          e.target.classList.add("in-view");
+          const idx = chapters.indexOf(e.target);
+          dots.forEach((d, i) => d.classList.toggle("active", i === idx));
+        }
+      });
+    }, { threshold: 0.35 });
+    chapters.forEach((c) => io.observe(c));
+
+    // Continuous scroll-driven zoom effect
+    window.addEventListener("scroll", () => {
+      const sy = window.scrollY;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      progressBar.style.width = ((sy / Math.max(1, max)) * 100) + "%";
+
+      // Hero subtle push-in
+      if (sy < window.innerHeight * 1.2) {
+        const p = sy / window.innerHeight;
+        heroBg.style.transform = `scale(${1.06 + p * 0.14})`;
+      }
+
+      // Dynamic zoom on each chapter background
+      chapters.forEach((c) => {
+        const rect = c.getBoundingClientRect();
+        const prog = 1 - Math.min(1, Math.max(0, (rect.top + rect.height) / (window.innerHeight + rect.height)));
+        const bg = c.querySelector(".chapter-bg");
+        bg.style.transform = `scale(${1.0 + prog * 0.18})`;
+      });
+    }, { passive: true });
+  </script>
+</body>
+</html>
