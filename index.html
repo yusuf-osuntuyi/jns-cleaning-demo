@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JNS Cleaning — Ann Arbor Facility Maintenance | Interactive Demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --blue: #1144f2;
+      --blue-dark: #0a2cb0;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --bg-bar: #111318;
+      --white: #ffffff;
+      --glass: rgba(255, 255, 255, 0.94);
+      --transition-zoom: 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #0b1020; color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* TOP NAVBAR */
+    .navbar {
+      position: fixed; top: 0; left: 0; right: 0; height: 68px; z-index: 50;
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 32px;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 10px;
+      text-decoration: none; color: var(--ink); cursor: pointer;
+    }
+    .brand-mark {
+      width: 34px; height: 34px; border-radius: 7px;
+      background: var(--blue); color: #fff;
+      display: grid; place-items: center;
+      font-weight: 800; font-size: 13px; letter-spacing: 0.04em;
+    }
+    .brand-text {
+      display: flex; flex-direction: column; line-height: 1.05;
+    }
+    .brand-name {
+      font-weight: 800; font-size: 18px; letter-spacing: -0.03em; color: var(--ink);
+    }
+    .brand-name span { color: var(--blue); }
+    .brand-sub {
+      font-size: 10px; font-weight: 600; color: var(--muted);
+      letter-spacing: 0.06em; text-transform: uppercase;
+    }
+    .nav-links {
+      display: flex; align-items: center; gap: 26px;
+      font-size: 13.5px; font-weight: 500; color: #1e293b;
+    }
+    .nav-links button, .nav-links a {
+      background: none; border: none; color: inherit; cursor: pointer;
+      font: inherit; text-decoration: none; transition: color 0.2s;
+    }
+    .nav-links button:hover, .nav-links a:hover { color: var(--blue); }
+    .nav-right { display: flex; align-items: center; gap: 18px; }
+    .nav-phone {
+      font-weight: 700; font-size: 13.5px; color: var(--ink); text-decoration: none;
+    }
+    .btn-primary {
+      background: var(--blue); color: #fff; border: none;
+      padding: 10px 18px; border-radius: 6px; font-weight: 600; font-size: 13.5px;
+      cursor: pointer; transition: background 0.2s, transform 0.15s;
+    }
+    .btn-primary:hover { background: var(--blue-dark); transform: translateY(-1px); }
+
+    /* AUDIO TOGGLE PILL */
+    .audio-pill {
+      position: fixed; top: 82px; right: 24px; z-index: 45;
+      background: rgba(15, 23, 42, 0.78); color: #fff;
+      border: 1px solid rgba(255,255,255,0.18);
+      backdrop-filter: blur(10px);
+      padding: 7px 14px; border-radius: 999px;
+      display: flex; align-items: center; gap: 8px;
+      font-size: 12px; font-weight: 600; cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+    }
+    .audio-pill:hover { background: rgba(17, 68, 242, 0.92); transform: scale(1.02); }
+    .eq-bars { display: flex; align-items: flex-end; gap: 2px; height: 12px; }
+    .eq-bars span {
+      width: 2.5px; background: #60a5fa; border-radius: 2px;
+      height: 4px; transition: height 0.2s;
+    }
+    .audio-pill.playing .eq-bars span:nth-child(1) { animation: eq 0.8s infinite ease-in-out; }
+    .audio-pill.playing .eq-bars span:nth-child(2) { animation: eq 0.6s infinite ease-in-out 0.15s; }
+    .audio-pill.playing .eq-bars span:nth-child(3) { animation: eq 0.9s infinite ease-in-out 0.3s; }
+    @keyframes eq {
+      0%, 100% { height: 3px; }
+      50% { height: 12px; }
+    }
+
+    /* MAIN STAGE */
+    .stage {
+      position: fixed; top: 68px; left: 0; right: 0; bottom: 56px;
+      overflow: hidden;
+      perspective: 1400px;
+      transition: background 0.9s ease;
+    }
+
+    /* SKY STATES */
+    .stage[data-time="dusk"] {
+      background: linear-gradient(180deg, #2d2f6e 0%, #5c4b8a 38%, #8f6b93 58%, #3c3a50 75%, #242330 100%);
+    }
+    .stage[data-time="night"] {
+      background: linear-gradient(180deg, #070d2b 0%, #0e1d5c 42%, #192d78 65%, #121728 100%);
+    }
+    .stage[data-time="morning"] {
+      background: linear-gradient(180deg, #2d6cdf 0%, #6ba3f8 38%, #c7dffe 68%, #9fb1c8 100%);
+    }
+
+    /* MISSION BANNER OVERLAY (TOP LEFT) */
+    .hero-banner {
+      position: absolute; top: 18px; left: 32px; right: 200px; z-index: 20;
+      display: flex; align-items: center; gap: 18px;
+      pointer-events: none;
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+    .stage.room-open .hero-banner {
+      opacity: 0; transform: translateY(-16px);
+    }
+    .mission-chip {
+      pointer-events: auto;
+      background: rgba(255,255,255,0.96);
+      color: var(--ink);
+      padding: 8px 14px; border-radius: 6px;
+      font-size: 12px; font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.22);
+      display: flex; align-items: center; gap: 8px;
+      cursor: pointer; border: none;
+    }
+    .mission-chip .dot {
+      width: 7px; height: 7px; border-radius: 50%; background: var(--blue);
+    }
+    .hero-prompt {
+      color: rgba(255,255,255,0.92);
+      font-size: 13.5px; font-weight: 500;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.45);
+    }
+    .stage[data-time="morning"] .hero-prompt {
+      color: #0f172a; text-shadow: none;
+    }
+
+    /* SKYLINE SILHOUETTE (Ann Arbor inspired) */
+    .skyline {
+      position: absolute; inset: 0; pointer-events: none; overflow: hidden;
+    }
+    .city-block {
+      position: absolute; bottom: 0; background: rgba(15, 23, 56, 0.55);
+      transition: background 0.8s ease;
+    }
+    .stage[data-time="morning"] .city-block {
+      background: rgba(59, 89, 138, 0.25);
+    }
+    .city-window {
+      position: absolute; width: 4px; height: 7px;
+      background: rgba(255, 230, 160, 0.5); border-radius: 1px;
+    }
+    .stage[data-time="morning"] .city-window {
+      background: rgba(255,255,255,0.45);
+    }
+
+    /* 3D CUTAWAY BUILDING CONTAINER */
+    .building-world {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      padding: 46px 36px 14px;
+      transform-style: preserve-3d;
+      transition: transform var(--transition-zoom), opacity 0.45s ease;
+    }
+    .stage.room-open .building-world {
+      transform: scale(1.65) translateZ(180px);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .building {
+      position: relative;
+      width: min(1160px, 94vw);
+      height: min(540px, 70vh);
+      background: #1a2138;
+      border: 8px solid #cfd6e4;
+      border-top-width: 10px;
+      border-bottom-width: 10px;
+      box-shadow:
+        0 40px 90px rgba(0, 0, 0, 0.55),
+        inset 0 0 0 2px rgba(255,255,255,0.12);
+      display: grid;
+      grid-template-rows: 1fr 1fr 1fr;
+      gap: 7px;
+      padding: 7px;
+      transform-style: preserve-3d;
+      transition: transform 0.25s ease-out;
+    }
+
+    /* ROOFTOP */
+    .rooftop {
+      position: absolute; top: -38px; left: 24px; right: 24px; height: 30px;
+      display: flex; align-items: flex-end; justify-content: space-between;
+      pointer-events: none;
+    }
+    .rooftop-unit {
+      background: #334155; border: 2px solid #94a3b8; border-bottom: none;
+      border-radius: 3px 3px 0 0;
+    }
+    .rooftop-sign {
+      background: #0f172a; color: #fff; padding: 4px 12px;
+      border-radius: 4px 4px 0 0; font-size: 10px; font-weight: 700;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      border: 1px solid rgba(255,255,255,0.2); border-bottom: none;
+    }
+
+    .floor-row {
+      display: grid; gap: 7px; min-height: 0;
+    }
+    .floor-row.top { grid-template-columns: 1.35fr 1fr 0.9fr; }
+    .floor-row.mid { grid-template-columns: 1fr 0.95fr 1.3fr; }
+    .floor-row.bot { grid-template-columns: 1fr 1.25fr; }
+
+    /* ROOM CARD */
+    .room {
+      position: relative; overflow: hidden; cursor: pointer;
+      border-radius: 3px;
+      background: linear-gradient(180deg, #1b2d6b 0%, #243b8c 55%, #8c96ab 55%, #cbd5e1 100%);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, filter 0.3s;
+      border: 1px solid rgba(255,255,255,0.14);
+    }
+    .stage[data-time="dusk"] .room {
+      filter: brightness(0.86) saturate(0.95);
+    }
+    .stage[data-time="night"] .room {
+      filter: brightness(1.0) saturate(1.12);
+    }
+    .stage[data-time="morning"] .room {
+      background: linear-gradient(180deg, #dce8fc 0%, #f1f5f9 55%, #cbd5e1 55%, #e2e8f0 100%);
+      filter: brightness(1.05);
+    }
+    .room:hover {
+      transform: translateZ(18px) scale(1.022);
+      box-shadow: 0 18px 38px rgba(17, 68, 242, 0.45), 0 0 0 2px #60a5fa;
+      z-index: 10;
+    }
+    .room-label {
+      position: absolute; top: 10px; left: 10px; z-index: 6;
+      background: #ffffff; color: #0f172a;
+      padding: 4px 10px; border-radius: 3px;
+      font-size: 11px; font-weight: 700; letter-spacing: -0.01em;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.28);
+      transition: background 0.2s, color 0.2s;
+    }
+    .room:hover .room-label {
+      background: var(--blue); color: #fff;
+    }
+    .room-badge {
+      position: absolute; bottom: 8px; right: 10px; z-index: 6;
+      font-size: 9.5px; font-weight: 700; letter-spacing: 0.04em;
+      text-transform: uppercase; padding: 3px 7px; border-radius: 99px;
+      background: rgba(15,23,42,0.72); color: #e2e8f0;
+      opacity: 0; transform: translateY(4px);
+      transition: opacity 0.25s, transform 0.25s;
+    }
+    .room:hover .room-badge { opacity: 1; transform: translateY(0); }
+
+    /* DIRT / MESS OVERLAY FOR 6:30PM */
+    .mess-layer {
+      position: absolute; inset: 0; pointer-events: none; z-index: 4;
+      background:
+        radial-gradient(ellipse 35% 18% at 28% 85%, rgba(40,30,22,0.52) 0%, transparent 70%),
+        radial-gradient(ellipse 28% 14% at 68% 88%, rgba(55,42,30,0.45) 0%, transparent 70%),
+        radial-gradient(circle at 52% 82%, rgba(30,24,18,0.38) 0%, transparent 25%);
+      opacity: 0; transition: opacity 0.8s ease;
+    }
+    .stage[data-time="dusk"] .mess-layer { opacity: 1; }
+
+    /* SPARKLE LAYER FOR 7AM */
+    .sparkle-layer {
+      position: absolute; inset: 0; pointer-events: none; z-index: 4;
+      background: radial-gradient(circle at 50% 45%, rgba(255,255,255,0.28) 0%, transparent 60%);
+      opacity: 0; transition: opacity 0.8s ease;
+    }
+    .stage[data-time="morning"] .sparkle-layer { opacity: 1; }
+
+    /* SIMPLE FACELESS 3D MANNEQUIN SILHOUETTE IN ROOMS (ACTIVE AT 9PM) */
+    .room-mannequin {
+      position: absolute; bottom: 8px; left: 50%; z-index: 5;
+      width: 28px; height: 64px;
+      transform: translateX(-50%);
+      opacity: 0; transition: opacity 0.7s ease;
+      pointer-events: none;
+    }
+    .stage[data-time="night"] .room-mannequin { opacity: 1; }
+    .mq-head {
+      width: 13px; height: 15px; border-radius: 50% 50% 45% 45%;
+      background: linear-gradient(135deg, #ffffff 0%, #cbd5e1 100%);
+      margin: 0 auto 2px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+    }
+    .mq-torso {
+      width: 20px; height: 26px; border-radius: 7px 7px 4px 4px;
+      background: linear-gradient(135deg, #3b82f6 0%, #1144f2 100%);
+      margin: 0 auto;
+      box-shadow: inset -2px -2px 5px rgba(0,0,0,0.25);
+    }
+    .mq-legs {
+      display: flex; justify-content: center; gap: 3px; margin-top: 1px;
+    }
+    .mq-legs span {
+      width: 6px; height: 18px; border-radius: 3px;
+      background: linear-gradient(180deg, #e2e8f0, #94a3b8);
+    }
+    .stage[data-time="night"] .room-mannequin {
+      animation: bobWork 2.4s ease-in-out infinite;
+    }
+    @keyframes bobWork {
+      0%, 100% { transform: translateX(-50%) translateY(0) rotate(-1deg); }
+      50% { transform: translateX(-44%) translateY(-2px) rotate(2deg); }
+    }
+
+    /* ROOM FURNITURE MINI-ILLUSTRATIONS */
+    .room-art {
+      position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2;
+    }
+
+    /* ROOM DETAIL / BEFORE-AFTER ZOOM VIEW */
+    .room-view {
+      position: absolute; inset: 0; z-index: 30;
+      display: flex; flex-direction: column;
+      background: #0f172a;
+      opacity: 0; pointer-events: none;
+      transform: scale(0.92);
+      transition: opacity 0.45s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .stage.room-open .room-view {
+      opacity: 1; pointer-events: auto; transform: scale(1);
+    }
+    .compare-wrap {
+      position: relative; flex: 1; min-height: 0; overflow: hidden;
+      background: #10182b; user-select: none; cursor: ew-resize;
+    }
+    .back-btn {
+      position: absolute; top: 18px; left: 24px; z-index: 25;
+      background: #ffffff; color: #0f172a; border: none;
+      padding: 9px 15px; border-radius: 5px;
+      font-size: 13px; font-weight: 700; cursor: pointer;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+      display: flex; align-items: center; gap: 6px;
+      transition: background 0.2s, color 0.2s;
+    }
+    .back-btn:hover { background: var(--blue); color: #fff; }
+
+    /* THREE.JS 3D CANVAS LAYER */
+    #three-canvas {
+      position: absolute; inset: 0; width: 100%; height: 100%; z-index: 8;
+      pointer-events: none;
+    }
+
+    .compare-layer {
+      position: absolute; inset: 0; overflow: hidden;
+    }
+    .compare-layer.after {
+      clip-path: inset(0 0 0 var(--split, 50%));
+      z-index: 4;
+    }
+    .compare-layer.before {
+      z-index: 2;
+    }
+    .compare-tag {
+      position: absolute; bottom: 18px; z-index: 18;
+      background: rgba(15, 23, 42, 0.85); color: #fff;
+      padding: 5px 12px; border-radius: 4px;
+      font-size: 12px; font-weight: 700; pointer-events: none;
+    }
+    .compare-tag.before { left: calc(var(--split, 50%) - 72px); }
+    .compare-tag.after { left: calc(var(--split, 50%) + 14px); background: var(--blue); }
+
+    .compare-divider {
+      position: absolute; top: 0; bottom: 0; left: var(--split, 50%);
+      width: 2.5px; background: #fff; z-index: 20;
+      box-shadow: 0 0 18px rgba(0,0,0,0.45);
+      pointer-events: none;
+    }
+    .compare-handle {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 44px; height: 44px; border-radius: 50%;
+      background: #fff; color: var(--blue);
+      display: grid; place-items: center;
+      font-size: 18px; font-weight: 800;
+      box-shadow: 0 6px 24px rgba(0,0,0,0.4);
+    }
+
+    /* ROOM DETAIL BOTTOM PANEL */
+    .room-panel {
+      background: #ffffff;
+      border-top: 1px solid #e2e8f0;
+      padding: 20px 36px;
+      display: grid;
+      grid-template-columns: 1.05fr 1.6fr auto;
+      gap: 28px;
+      align-items: center;
+    }
+    .room-panel h2 {
+      font-size: 26px; font-weight: 800; letter-spacing: -0.03em; color: var(--ink);
+      margin-bottom: 4px;
+    }
+    .room-panel p.desc {
+      font-size: 13.5px; color: var(--muted); line-height: 1.45;
+    }
+    .checklist {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px 22px;
+      list-style: none;
+    }
+    .checklist li {
+      font-size: 13px; color: #1e293b; font-weight: 500;
+      display: flex; align-items: flex-start; gap: 8px; line-height: 1.35;
+    }
+    .checklist li::before {
+      content: "◆"; color: var(--blue); font-size: 10px; margin-top: 2px; flex-shrink: 0;
+    }
+    .panel-actions {
+      display: flex; flex-direction: column; gap: 8px; min-width: 158px;
+    }
+    .nav-arrows {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+    }
+    .arrow-btn {
+      background: #e8eefc; color: var(--blue); border: none;
+      padding: 8px; border-radius: 5px; font-size: 16px; font-weight: 700;
+      cursor: pointer; transition: background 0.2s;
+    }
+    .arrow-btn:hover { background: #d4e0fa; }
+
+    /* BOTTOM TIMELINE BAR */
+    .timeline-bar {
+      position: fixed; bottom: 0; left: 0; right: 0; height: 56px; z-index: 50;
+      background: var(--bg-bar); color: #fff;
+      display: flex; align-items: center; gap: 22px;
+      padding: 0 32px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
+    .time-tabs {
+      display: flex; border: 1px solid rgba(255,255,255,0.18); border-radius: 3px; overflow: hidden;
+    }
+    .time-tab {
+      background: transparent; color: #cbd5e1; border: none;
+      padding: 9px 18px; font-size: 13px; font-weight: 700; cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+    .time-tab.active {
+      background: #ffffff; color: #0f172a;
+    }
+    .timeline-caption {
+      font-size: 14px; color: #e2e8f0; font-weight: 500;
+    }
+    .timeline-right {
+      margin-left: auto; font-size: 11.5px; color: #94a3b8; font-weight: 500;
+    }
+
+    /* MISSION MODAL */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 100;
+      background: rgba(7, 13, 43, 0.72);
+      backdrop-filter: blur(8px);
+      display: none; place-items: center; padding: 24px;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal {
+      background: #fff; color: var(--ink); max-width: 600px; width: 100%;
+      border-radius: 10px; padding: 32px;
+      box-shadow: 0 32px 80px rgba(0,0,0,0.45);
+    }
+    .modal-eyebrow {
+      font-size: 11px; font-weight: 800; color: var(--blue);
+      letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 8px;
+    }
+    .modal h3 {
+      font-size: 26px; font-weight: 800; letter-spacing: -0.03em; margin-bottom: 12px;
+    }
+    .modal blockquote {
+      background: #f1f5fe; border-left: 4px solid var(--blue);
+      padding: 14px 18px; font-size: 15px; line-height: 1.55;
+      color: #0f172a; font-weight: 500; margin-bottom: 18px;
+    }
+    .modal-pillars {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 22px;
+    }
+    .pillar {
+      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 7px; padding: 12px;
+    }
+    .pillar strong { display: block; font-size: 18px; color: var(--blue); }
+    .pillar span { font-size: 12px; color: var(--muted); }
+    .modal-footer {
+      display: flex; justify-content: flex-end; gap: 10px;
+    }
+    .btn-ghost {
+      background: #f1f5f9; color: var(--ink); border: none;
+      padding: 10px 16px; border-radius: 6px; font-weight: 600; font-size: 13.5px; cursor: pointer;
+    }
+
+    @media (max-width: 900px) {
+      .nav-links, .timeline-right { display: none; }
+      .room-panel { grid-template-columns: 1fr; padding: 14px 18px; gap: 12px; }
+      .checklist { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <header class="navbar">
+    <div class="brand" id="brandHome" title="Back to building">
+      <div class="brand-mark">JNS</div>
+      <div class="brand-text">
+        <div class="brand-name">JNS <span>Cleaning</span></div>
+        <div class="brand-sub">Ann Arbor · 30+ Years</div>
+      </div>
+    </div>
+    <nav class="nav-links">
+      <button data-open-modal="mission">Our Mission</button>
+      <button id="navServices">Services (8)</button>
+      <button data-open-modal="story">Why JNS</button>
+      <a href="https://www.jnscleaning.com" target="_blank" rel="noopener">Live Site ↗</a>
+    </nav>
+    <div class="nav-right">
+      <a class="nav-phone" href="tel:+17342226243">(734) 222-6243</a>
+      <button class="btn-primary" data-open-modal="quote">Get a quote</button>
+    </div>
+  </header>
+
+  <!-- AUDIO TOGGLE (uses extracted soundtrack from uploaded video) -->
+  <button class="audio-pill" id="audioToggle" title="Toggle original soundtrack & SFX">
+    <span class="eq-bars"><span></span><span></span><span></span></span>
+    <span id="audioLabel">Soundtrack: Off</span>
+  </button>
+  <audio id="bgAudio" src="assets/soundtrack.mp3" loop preload="auto"></audio>
+
+  <!-- MAIN STAGE -->
+  <main class="stage" id="stage" data-time="night">
+
+    <!-- SKYLINE -->
+    <div class="skyline" id="skyline"></div>
+
+    <!-- MISSION FIRST HERO OVERLAY -->
+    <div class="hero-banner">
+      <button class="mission-chip" data-open-modal="mission">
+        <span class="dot"></span>
+        Cleaner, Healthier &amp; Safer Work Environments
+      </button>
+      <span class="hero-prompt">Pick a room to zoom in — drag to compare before &amp; after.</span>
+    </div>
+
+    <!-- BUILDING CROSS-SECTION (ALL 8 JNS SERVICES) -->
+    <div class="building-world" id="buildingWorld">
+      <div class="building" id="building">
+        <div class="rooftop">
+          <div class="rooftop-unit" style="width:90px;height:18px;"></div>
+          <div class="rooftop-sign">JNS Facility Maintenance · 3909 Research Park Dr, Ann Arbor</div>
+          <div class="rooftop-unit" style="width:130px;height:22px;"></div>
+        </div>
+
+        <!-- FLOOR 3 (TOP) -->
+        <div class="floor-row top">
+          <div class="room" data-service="commercial-cleaning">
+            <span class="room-label">Commercial Cleaning</span>
+            <span class="room-badge">Zoom in →</span>
+            <svg class="room-art" viewBox="0 0 360 160" preserveAspectRatio="none">
+              <rect x="20" y="28" width="90" height="52" fill="#0f172a" opacity="0.55" rx="2"/>
+              <rect x="125" y="28" width="90" height="52" fill="#0f172a" opacity="0.55" rx="2"/>
+              <rect x="235" y="28" width="105" height="52" fill="#1e3a8a" opacity="0.7" rx="2"/>
+              <rect x="28" y="96" width="110" height="32" fill="#e2e8f0" rx="2"/>
+              <rect x="44" y="80" width="28" height="18" fill="#3b82f6" rx="1"/>
+              <rect x="92" y="80" width="28" height="18" fill="#60a5fa" rx="1"/>
+              <rect x="175" y="96" width="120" height="32" fill="#cbd5e1" rx="2"/>
+              <rect x="210" y="76" width="52" height="22" fill="#93c5fd" rx="2"/>
+            </svg>
+            <div class="room-mannequin" style="left:46%"><div class="mq-head"></div><div class="mq-torso"></div><div class="mq-legs"><span></span><span></span></div></div>
+            <div class="mess-layer"></div><div class="sparkle-layer"></div>
+          </div>
+
+          <div class="room" data-service="construction-cleaning">
+            <span class="room-label">Construction Cleaning</span>
+            <span class="room-badge">Zoom in →</span>
+            <svg class="room-art" viewBox="0 0 260 160" preserveAspectRatio="none">
+              <rect x="24" y="24" width="130" height="62" fill="#0f172a" opacity="0.5" rx="2"/>
+              <line x1="65" y1="24" x2="65" y2="86" stroke="#94a3b8" stroke-width="2"/>
+              <line x1="110" y1="24" x2="110" y2="86" stroke="#94a3b8" stroke-width="2"/>
+              <polygon points="180,130 198,62 206,62 222,130" fill="none" stroke="#facc15" stroke-width="4"/>
+              <rect x="36" y="114" width="44" height="22" fill="#94a3b8" rx="2"/>
+            </svg>
+            <div class="room-mannequin" style="left:60%"><div class="mq-head"></div><div class="mq-torso" style="background:#eab308"></div><div class="mq-legs"><span></span><span></span></div></div>
+            <div class="mess-layer"></div><div class="sparkle-layer"></div>
+          </div>
+
+          <div class="room" data-service="window-cleaning">
+            <span class="room-label">Window Cleaning</span>
+            <span class="room-badge">Zoom in →</span>
+            <svg class="room-art" viewBox="0 0 240 160" preserveAspectRatio="none">
+              <rect x="18" y="22" width="204" height="92" fill="#60a5fa" opacity="0.35" stroke="#e2e8f0" stroke-width="4" rx="2"/>
+              <line x1="86" y1="22" x2="86" y2="114" stroke="#e2e8f0" stroke-width="3"/>
+              <line x1="154" y1="22" x2="154" y2="114" stroke="#e2e8f0" stroke-width="3"/>
+              <line x1="36" y1="100" x2="72" y2="34" stroke="#fff" stroke-width="3" opacity="0.45"/>
+              <line x1="108" y1="100" x2="144" y2="34" stroke="#fff" stroke-width="3" opacity="0.45"/>
+            </svg>
+            <div class="room-mannequin" style="left:52%"><div class="mq-head"></div><div class="mq-torso"></div><div class="mq-legs"><span></span><span></span></div></div>
+            <div class="mess-layer"></div><div class="sparkle-layer"></div>
+          </div>
+        </div>
+
+        <!-- FLOOR 2 (MIDDLE) -->
+        <div class="floor-row mid">
+          <div class="room" data-service="apartment-cleaning">
+            <span class="room-label">Apartment Cleaning</span>
+            <span class="room-badge">Zoom in →</span>
+            <svg class="room-art" viewBox="0 0 280 160" preserveAspectRatio="none">
+              <rect x="26" y="74" width="120" height="44" fill="#1e293b" rx="2"/>
+              <rect x="26" y="74" width="120" height="10" fill="#f8fafc"/>
+              <rect x="185" y="42" width="60" height="42" fill="#0f172a" opacity="0.55" rx="2"/>
+              <rect x="165" y="102" width="84" height="24" fill="#e2e8f0" rx="2"/>
+              <rect x="30" y="114" width="32" height="22" fill="#d97706" rx="2"/>
+            </svg>
+            <div class="room-mannequin" style="left:58%"><div class="mq-head"></div><div class="mq-torso"></div><div class="mq-legs"><span></span><span></span></div></div>
+            <div class="mess-layer"></div><div class="sparkle-layer"></div>
+          </div>
+
+          <div class="room" data-service="supply-management">
+            <span class="room-label">Supply Management</span>
+            <span class="room-badge">Zoom in →</span>
+            <svg class="room-art" viewBox="0 0 260 160" preserveAspectRatio="none">
+              <rect x="28" y="34" width="90" height="104" fill="#0f172a" opacity="0.45" rx="2"/>
+              <rect x="36" y="48" width="22" height="18" fill="#f8fafc" rx="2"/>
+              <rect x="64" y="48" width="22" height="18" fill="#60a5fa" rx="2"/>
+              <rect x="92" y="48" width="18" height="18" fill="#f8fafc" rx="2"/>
+              <rect x="36" y="78" width="32" height="20" fill="#e2e8f0" rx="2"/>
+              <rect x="74" y="78" width="34" height="20" fill="#3b82f6" rx="2"/>
+              <rect x="148" y="64" width="82" height="74" fill="#1e293b" rx="2"/>
+              <rect x="158" y="74" width="62" height="14" fill="#93c5fd" rx="2"/>
+              <rect x="158" y="96" width="62" height="14" fill="#f8fafc" rx="2"/>
+            </svg>
+            <div class="room-mannequin" style="left:48%"><div class="mq-head"></div><div class="mq-torso"></div><div class="mq-legs"><span></span><span></span></div></div>
+            <div class="mess-layer"></div><div class="sparkle-layer"></div>
+          </div>
+
+          <div class="room" data-service="carpet-care">
+            <span class="room-label">Carpet Care</span>
+            <span class="room-badge">Zoom in →</span>
+            <svg class="room-art" viewBox="0 0 360 160" preserveAspectRatio="none">
+              <rect x="24" y="76" width="142" height="44" fill="#1d4ed8" rx="8"/>
+              <rect x="34" y="64" width="122" height="22" fill="#2563eb" rx="6"/>
+              <rect x="200" y="34" width="120" height="76" fill="#0f172a" opacity="0.4" rx="2"/>
+              <rect x="18" y="122" width="324" height="28" fill="#334155" opacity="0.65"/>
+              <line x1="18" y1="130" x2="342" y2="130" stroke="#60a5fa" stroke-width="1" stroke-dasharray="6 4"/>
+            </svg>
+            <div class="room-mannequin" style="left:64%"><div class="mq-head"></div><div class="mq-torso"></div><div class="mq-legs"><span></span><span></span></div></div>
+            <div class="mess-layer"></div><div class="sparkle-layer"></div>
+          </div>
+        </div>
+
+        <!-- FLOOR 1 (BOTTOM) -->
+        <div class="floor-row bot">
+          <div class="room" data-service="event-services">
+            <span class="room-label">Event Services</span>
+            <span class="room-badge">Zoom in →</span>
+            <svg class="room-art" viewBox="0 0 380 160" preserveAspectRatio="none">
+              <circle cx="84" cy="108" r="24" fill="#f8fafc"/>
+              <circle cx="190" cy="108" r="24" fill="#f8fafc"/>
+              <circle cx="296" cy="108" r="24" fill="#f8fafc"/>
+              <line x1="20" y1="36" x2="360" y2="26" stroke="#fde047" stroke-width="2" stroke-dasharray="4 10"/>
+              <rect x="120" y="42" width="140" height="36" fill="#1e3a8a" opacity="0.6" rx="3"/>
+            </svg>
+            <div class="room-mannequin" style="left:38%"><div class="mq-head"></div><div class="mq-torso"></div><div class="mq-legs"><span></span><span></span></div></div>
+            <div class="mess-layer"></div><div class="sparkle-layer"></div>
+          </div>
+
+          <div class="room" data-service="floor-care">
+            <span class="room-label">Floor Care</span>
+            <span class="room-badge">Zoom in →</span>
+            <svg class="room-art" viewBox="0 0 460 160" preserveAspectRatio="none">
+              <rect x="30" y="28" width="130" height="72" fill="#0f172a" opacity="0.55" rx="2"/>
+              <rect x="290" y="34" width="120" height="66" fill="#0f172a" opacity="0.5" rx="2"/>
+              <polygon points="0,160 460,160 420,104 40,104" fill="#94a3b8" opacity="0.85"/>
+              <ellipse cx="230" cy="132" rx="110" ry="12" fill="#fff" opacity="0.28"/>
+            </svg>
+            <div class="room-mannequin" style="left:54%"><div class="mq-head"></div><div class="mq-torso"></div><div class="mq-legs"><span></span><span></span></div></div>
+            <div class="mess-layer"></div><div class="sparkle-layer"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ZOOMED-IN ROOM VIEW WITH 3D FACELESS MANNEQUIN + BEFORE/AFTER SLIDER -->
+    <section class="room-view" id="roomView" aria-hidden="true">
+      <div class="compare-wrap" id="compareWrap" style="--split: 50%;">
+        <button class="back-btn" id="backBtn">‹ Back to the building</button>
+
+        <!-- BEFORE SCENE -->
+        <div class="compare-layer before" id="beforeLayer"></div>
+
+        <!-- AFTER SCENE -->
+        <div class="compare-layer after" id="afterLayer"></div>
+
+        <!-- 3D DYNAMIC FACELESS MANNEQUIN OVERLAY (THREE.JS) -->
+        <canvas id="three-canvas"></canvas>
+
+        <div class="compare-tag before">Before</div>
+        <div class="compare-tag after">After</div>
+        <div class="compare-divider">
+          <div class="compare-handle">‹ ›</div>
+        </div>
+      </div>
+
+      <div class="room-panel">
+        <div>
+          <h2 id="panelTitle">Commercial Cleaning</h2>
+          <p class="desc" id="panelDesc">Tailored janitorial and commercial cleaning programs designed for Ann Arbor offices, healthcare, manufacturing, and multi-tenant facilities.</p>
+        </div>
+        <ul class="checklist" id="panelChecklist"></ul>
+        <div class="panel-actions">
+          <button class="btn-primary" id="panelCta">View full service</button>
+          <div class="nav-arrows">
+            <button class="arrow-btn" id="prevRoomBtn" title="Previous service">‹</button>
+            <button class="arrow-btn" id="nextRoomBtn" title="Next service">›</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- BOTTOM TIMELINE BAR -->
+  <footer class="timeline-bar">
+    <div class="time-tabs" role="tablist">
+      <button class="time-tab" data-time="dusk">6:30pm</button>
+      <button class="time-tab active" data-time="night">9pm</button>
+      <button class="time-tab" data-time="morning">7am</button>
+    </div>
+    <div class="timeline-caption" id="timelineCaption">We work through the building one room at a time.</div>
+    <div class="timeline-right">Interactive Demo · All 8 JNS Services</div>
+  </footer>
+
+  <!-- MODAL (MISSION / STORY / QUOTE) -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+      <div class="modal-eyebrow" id="modalEyebrow">Our Mission First</div>
+      <h3 id="modalTitle">Cleaner, Healthier &amp; Safer Work Environments</h3>
+      <blockquote id="modalQuote">
+        “To provide cleaner, healthier and safer work environments that make a difference in the lives of our clients, our people and the communities we serve.”
+      </blockquote>
+      <div class="modal-pillars">
+        <div class="pillar"><strong>30+ yrs</strong><span>Family-owned in Ann Arbor</span></div>
+        <div class="pillar"><strong>8 services</strong><span>One integrated facility partner</span></div>
+        <div class="pillar"><strong>24/7 care</strong><span>Custom nightly &amp; event crews</span></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-ghost" id="modalClose">Close</button>
+        <a class="btn-primary" href="https://www.jnscleaning.com/contact/" target="_blank" rel="noopener" style="text-decoration:none;">Request a walkthrough</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Three.js CDN for the 3D faceless mannequin & floating dust/sparkle scene -->
+  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+  <script>
+    const SERVICES = [
+      {
+        id: "commercial-cleaning",
+        title: "Commercial Cleaning",
+        url: "https://www.jnscleaning.com/services/commercial-cleaning/",
+        desc: "Before work, after hours, or during the day — tailored janitorial care for offices, healthcare, manufacturing, and multi-tenant spaces.",
+        bullets: [
+          "Wipe and disinfect desks, conference tables & high-touch points",
+          "Vacuum walkways and under clear workstations",
+          "Streak-free glass partitions & entry doors",
+          "Empty trash and recycling with liner replacement"
+        ],
+        accent: "#1144f2",
+        tool: "cart"
+      },
+      {
+        id: "floor-care",
+        title: "Floor Care",
+        url: "https://www.jnscleaning.com/services/floor-care/",
+        desc: "Personalized hard floor maintenance plans protecting your investment across VCT, tile, stone, and concrete.",
+        bullets: [
+          "Auto-scrubbing, stripping & high-gloss waxing",
+          "Routine buffing and burnishing schedules",
+          "Traffic-lane restoration for lobbies & corridors",
+          "Health & slip-safety focused finishing"
+        ],
+        accent: "#0ea5e9",
+        tool: "buffer"
+      },
+      {
+        id: "carpet-care",
+        title: "Carpet Care",
+        url: "https://www.jnscleaning.com/services/carpet-care/",
+        desc: "Facility-specific carpet strategies — never one-size-fits-all — extending carpet life and indoor air quality.",
+        bullets: [
+          "Hot water extraction & deep steam cleaning",
+          "Low-moisture encapsulation for quick drying",
+          "Targeted spot & stain removal",
+          "High-traffic lane restoration programs"
+        ],
+        accent: "#2563eb",
+        tool: "extractor"
+      },
+      {
+        id: "apartment-cleaning",
+        title: "Apartment Cleaning",
+        url: "https://www.jnscleaning.com/services/apartment-cleaning/",
+        desc: "Fast, reliable unit turnovers for apartment communities and student housing across Ann Arbor.",
+        bullets: [
+          "Move-in / move-out & student housing turns",
+          "Short-notice & emergency turnarounds",
+          "Nightly hallway, lobby & common-area upkeep",
+          "Porter services & dedicated floor care"
+        ],
+        accent: "#4f46e5",
+        tool: "mop"
+      },
+      {
+        id: "event-services",
+        title: "Event Services",
+        url: "https://www.jnscleaning.com/services/event-services/",
+        desc: "Pre-event, active-event porter, and post-event cleanup for conferences, concerts, festivals, and athletic venues.",
+        bullets: [
+          "Pre-event prep and set-up cleanliness",
+          "On-site restroom & trash porter attendants",
+          "Post-event breakdown and deep reset",
+          "Scalable crews for corporate & stadium venues"
+        ],
+        accent: "#0284c7",
+        tool: "broom"
+      },
+      {
+        id: "construction-cleaning",
+        title: "Construction Cleaning",
+        url: "https://www.jnscleaning.com/services/construction-cleaning/",
+        desc: "Structured multi-phase clean-up tailored to contractor timelines and strict job-site safety standards.",
+        bullets: [
+          "Phase 1: Rough debris & dust removal",
+          "Phase 2: Light / intermediate detail clean",
+          "Phase 3: Final white-glove post-construction clean",
+          "Sticker, adhesive & fine-dust elimination"
+        ],
+        accent: "#eab308",
+        tool: "vacuum"
+      },
+      {
+        id: "window-cleaning",
+        title: "Window Cleaning",
+        url: "https://www.jnscleaning.com/services/window-cleaning/",
+        desc: "Spotless, streak-free interior and exterior glass care for commercial storefronts and office campuses.",
+        bullets: [
+          "Crystal-clear interior & exterior panes",
+          "Sills, frames & window tracks detailed",
+          "Lobby glass & entrance doors polished",
+          "Scheduled maintenance for year-round shine"
+        ],
+        accent: "#38bdf8",
+        tool: "squeegee"
+      },
+      {
+        id: "supply-management",
+        title: "Supply Management",
+        url: "https://www.jnscleaning.com/services/supply-management/",
+        desc: "Worry-free consumable inventory and restocking with proactive management oversight.",
+        bullets: [
+          "Paper towels, bath tissue & facial tissue",
+          "Foaming soap, hand sanitizer & dispensers",
+          "Air fresheners & odor-control systems",
+          "Trash liners & automated reorder tracking"
+        ],
+        accent: "#1d4ed8",
+        tool: "box"
+      }
+    ];
+
+    const TIME_CAPTIONS = {
+      dusk: "Everyone has gone home. The bins are full and the floors show it.",
+      night: "We work through the building one room at a time.",
+      morning: "Fresh, spotless, and ready for the morning team."
+    };
+
+    const stage = document.getElementById("stage");
+    const building = document.getElementById("building");
+    const roomView = document.getElementById("roomView");
+    const compareWrap = document.getElementById("compareWrap");
+    const beforeLayer = document.getElementById("beforeLayer");
+    const afterLayer = document.getElementById("afterLayer");
+    const panelTitle = document.getElementById("panelTitle");
+    const panelDesc = document.getElementById("panelDesc");
+    const panelChecklist = document.getElementById("panelChecklist");
+    const panelCta = document.getElementById("panelCta");
+    const timelineCaption = document.getElementById("timelineCaption");
+
+    let activeIndex = 0;
+
+    // Generate subtle skyline buildings
+    const skyline = document.getElementById("skyline");
+    for (let i = 0; i < 18; i++) {
+      const b = document.createElement("div");
+      b.className = "city-block";
+      const w = 50 + (i * 37) % 90;
+      const h = 110 + (i * 53) % 210;
+      b.style.width = w + "px";
+      b.style.height = h + "px";
+      b.style.left = (i * 6.2 - 2) + "%";
+      for (let r = 0; r < 5; r++) {
+        for (let c = 0; c < 3; c++) {
+          if ((i + r + c) % 2 === 0) {
+            const win = document.createElement("div");
+            win.className = "city-window";
+            win.style.left = (12 + c * 18) + "px";
+            win.style.top = (16 + r * 24) + "px";
+            b.appendChild(win);
+          }
+        }
+      }
+      skyline.appendChild(b);
+    }
+
+    // Gentle 3D tilt parallax on building
+    document.addEventListener("mousemove", (e) => {
+      if (stage.classList.contains("room-open")) return;
+      const rx = ((e.clientY / window.innerHeight) - 0.5) * -5;
+      const ry = ((e.clientX / window.innerWidth) - 0.5) * 6;
+      building.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+    });
+
+    // Time of day switching
+    document.querySelectorAll(".time-tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        playClickSfx(520);
+        document.querySelectorAll(".time-tab").forEach((t) => t.classList.remove("active"));
+        btn.classList.add("active");
+        const mode = btn.dataset.time;
+        stage.dataset.time = mode;
+        timelineCaption.textContent = TIME_CAPTIONS[mode];
+      });
+    });
+
+    // Subtle synthesized SFX for zoom / click / hover
+    let audioCtx = null;
+    function ensureCtx() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+    }
+    function playClickSfx(freq = 440) {
+      try {
+        ensureCtx();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.35, audioCtx.currentTime + 0.08);
+        gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.16);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.17);
+      } catch (_) {}
+    }
+
+    // Soundtrack toggle (extracted audio from user's uploaded video)
+    const bgAudio = document.getElementById("bgAudio");
+    const audioToggle = document.getElementById("audioToggle");
+    const audioLabel = document.getElementById("audioLabel");
+    audioToggle.addEventListener("click", async () => {
+      if (bgAudio.paused) {
+        try {
+          await bgAudio.play();
+          audioToggle.classList.add("playing");
+          audioLabel.textContent = "Soundtrack: On";
+        } catch (e) {
+          audioLabel.textContent = "Tap again to play";
+        }
+      } else {
+        bgAudio.pause();
+        audioToggle.classList.remove("playing");
+        audioLabel.textContent = "Soundtrack: Off";
+      }
+    });
+
+    // Render Before / After layered architectural scene
+    function buildRoomSceneHTML(svc, isAfter) {
+      const bgTop = isAfter ? "#0e2268" : "#181d2c";
+      const floor = isAfter ? "#dbe5f5" : "#4b4e57";
+      const sheen = isAfter ? `<ellipse cx="50%" cy="76%" rx="38%" ry="9%" fill="#ffffff" opacity="0.24"/>` : "";
+      const mess = isAfter
+        ? `<circle cx="72%" cy="62%" r="6" fill="#fff" opacity="0.9"/>
+           <circle cx="32%" cy="54%" r="4" fill="#fff" opacity="0.8"/>
+           <circle cx="62%" cy="44%" r="5" fill="#93c5fd" opacity="0.8"/>`
+        : `<ellipse cx="28%" cy="80%" rx="12%" ry="5%" fill="#2a2118" opacity="0.65"/>
+           <ellipse cx="64%" cy="82%" rx="16%" ry="6%" fill="#382c21" opacity="0.6"/>
+           <rect x="18%" y="70%" width="26" height="22" fill="#94a3b8" transform="rotate(-12 180 420)" opacity="0.8"/>
+           <rect x="74%" y="74%" width="32" height="16" fill="#64748b" transform="rotate(8 740 420)" opacity="0.75"/>`;
+
+      return `
+        <svg viewBox="0 0 1200 620" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%;display:block;">
+          <defs>
+            <linearGradient id="wall-${isAfter?'a':'b'}" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="${bgTop}"/>
+              <stop offset="100%" stop-color="${isAfter ? '#1e3a8a' : '#262b3b'}"/>
+            </linearGradient>
+          </defs>
+          <rect width="1200" height="400" fill="url(#wall-${isAfter?'a':'b'})"/>
+          <rect y="400" width="1200" height="220" fill="${floor}"/>
+          <rect x="80" y="65" width="300" height="210" fill="${isAfter ? '#1d4ed8' : '#0f172a'}" opacity="0.55" stroke="${isAfter ? '#e2e8f0' : '#475569'}" stroke-width="8" rx="4"/>
+          <rect x="430" y="65" width="340" height="210" fill="${isAfter ? '#2563eb' : '#0f172a'}" opacity="0.5" stroke="${isAfter ? '#e2e8f0' : '#475569'}" stroke-width="8" rx="4"/>
+          <rect x="820" y="65" width="300" height="210" fill="${isAfter ? '#1d4ed8' : '#0f172a'}" opacity="0.55" stroke="${isAfter ? '#e2e8f0' : '#475569'}" stroke-width="8" rx="4"/>
+          <rect x="190" y="340" width="360" height="80" fill="${isAfter ? '#f8fafc' : '#94a3b8'}" rx="6"/>
+          <rect x="650" y="340" width="360" height="80" fill="${isAfter ? '#f8fafc' : '#94a3b8'}" rx="6"/>
+          <rect x="240" y="295" width="90" height="52" fill="${svc.accent}" opacity="${isAfter ? 1 : 0.65}" rx="4"/>
+          <rect x="740" y="295" width="110" height="52" fill="${isAfter ? '#60a5fa' : '#475569'}" rx="4"/>
+          <text x="60" y="130" fill="rgba(255,255,255,${isAfter ? 0.22 : 0.08})" font-size="64" font-weight="800" font-family="Inter, sans-serif">${svc.title}</text>
+          ${sheen}
+          ${mess}
+        </svg>
+      `;
+    }
+
+    function openService(index) {
+      activeIndex = (index + SERVICES.length) % SERVICES.length;
+      const svc = SERVICES[activeIndex];
+      playClickSfx(620);
+
+      beforeLayer.innerHTML = buildRoomSceneHTML(svc, false);
+      afterLayer.innerHTML = buildRoomSceneHTML(svc, true);
+      panelTitle.textContent = svc.title;
+      panelDesc.textContent = svc.desc;
+      panelChecklist.innerHTML = svc.bullets.map((b) => `<li>${b}</li>`).join("");
+      panelCta.onclick = () => window.open(svc.url, "_blank", "noopener");
+
+      stage.classList.add("room-open");
+      roomView.setAttribute("aria-hidden", "false");
+      compareWrap.style.setProperty("--split", "50%");
+
+      if (window.__updateMannequinColor) {
+        window.__updateMannequinColor(svc.accent);
+      }
+    }
+
+    function closeService() {
+      playClickSfx(360);
+      stage.classList.remove("room-open");
+      roomView.setAttribute("aria-hidden", "true");
+    }
+
+    document.querySelectorAll(".room").forEach((room) => {
+      room.addEventListener("click", () => {
+        const id = room.dataset.service;
+        const idx = SERVICES.findIndex((s) => s.id === id);
+        if (idx !== -1) openService(idx);
+      });
+    });
+
+    document.getElementById("backBtn").addEventListener("click", closeService);
+    document.getElementById("brandHome").addEventListener("click", closeService);
+    document.getElementById("navServices").addEventListener("click", () => {
+      if (stage.classList.contains("room-open")) closeService();
+      else openService(0);
+    });
+    document.getElementById("prevRoomBtn").addEventListener("click", () => openService(activeIndex - 1));
+    document.getElementById("nextRoomBtn").addEventListener("click", () => openService(activeIndex + 1));
+
+    // Before / After Slider Drag
+    let dragging = false;
+    function setSplitFromEvent(e) {
+      const rect = compareWrap.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const pct = Math.max(4, Math.min(96, ((clientX - rect.left) / rect.width) * 100));
+      compareWrap.style.setProperty("--split", pct + "%");
+    }
+    compareWrap.addEventListener("mousedown", (e) => {
+      if (e.target.closest("button")) return;
+      dragging = true; setSplitFromEvent(e);
+    });
+    window.addEventListener("mousemove", (e) => { if (dragging) setSplitFromEvent(e); });
+    window.addEventListener("mouseup", () => { dragging = false; });
+    compareWrap.addEventListener("touchstart", (e) => {
+      if (e.target.closest("button")) return;
+      dragging = true; setSplitFromEvent(e);
+    }, { passive: true });
+    window.addEventListener("touchmove", (e) => { if (dragging) setSplitFromEvent(e); }, { passive: true });
+    window.addEventListener("touchend", () => { dragging = false; });
+
+    // Modal handling
+    const modalBackdrop = document.getElementById("modalBackdrop");
+    const modalEyebrow = document.getElementById("modalEyebrow");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalQuote = document.getElementById("modalQuote");
+    const MODALS = {
+      mission: {
+        eyebrow: "Our Mission First",
+        title: "Cleaner, Healthier & Safer Work Environments",
+        quote: "“To provide cleaner, healthier and safer work environments that make a difference in the lives of our clients, our people and the communities we serve.”"
+      },
+      story: {
+        eyebrow: "Why JNS Cleaning",
+        title: "30+ Years of Family-Owned Excellence in Ann Arbor",
+        quote: "Built on integrity, long-term relationships, and a single integrated crew handling all 8 commercial facility services — from nightly janitorial to post-construction resets."
+      },
+      quote: {
+        eyebrow: "Request a Quote",
+        title: "Schedule a Custom Facility Walkthrough",
+        quote: "Call (734) 222-6243 or visit jnscleaning.com to build a tailored cleaning plan for your Ann Arbor or Southeast Michigan building."
+      }
+    };
+    document.querySelectorAll("[data-open-modal]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        playClickSfx(480);
+        const m = MODALS[btn.dataset.openModal];
+        modalEyebrow.textContent = m.eyebrow;
+        modalTitle.textContent = m.title;
+        modalQuote.textContent = m.quote;
+        modalBackdrop.classList.add("open");
+      });
+    });
+    document.getElementById("modalClose").addEventListener("click", () => modalBackdrop.classList.remove("open"));
+    modalBackdrop.addEventListener("click", (e) => {
+      if (e.target === modalBackdrop) modalBackdrop.classList.remove("open");
+    });
+
+    // THREE.JS 3D FACELESS MANNEQUIN (DYNAMIC, ARTICULATED, SMOOTHLY ANIMATED)
+    if (typeof THREE !== "undefined") {
+      const canvas = document.getElementById("three-canvas");
+      const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(42, 16 / 9, 0.1, 100);
+      camera.position.set(0.4, 1.45, 5.2);
+
+      const hemi = new THREE.HemisphereLight(0xffffff, 0x1e293b, 1.35);
+      scene.add(hemi);
+      const dir = new THREE.DirectionalLight(0xffffff, 1.15);
+      dir.position.set(3, 5, 4);
+      scene.add(dir);
+      const rim = new THREE.PointLight(0x60a5fa, 1.8, 12);
+      rim.position.set(-2.5, 2.5, 2);
+      scene.add(rim);
+
+      const skinMat = new THREE.MeshStandardMaterial({ color: 0xeef2f7, roughness: 0.35, metalness: 0.15 });
+      const suitMat = new THREE.MeshStandardMaterial({ color: 0x1144f2, roughness: 0.4, metalness: 0.25 });
+
+      const mannequin = new THREE.Group();
+      mannequin.position.set(1.75, -1.05, 0);
+
+      // Head (faceless smooth oval)
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 32, 32), skinMat);
+      head.scale.set(0.92, 1.12, 0.96);
+      head.position.set(0, 2.25, 0);
+      mannequin.add(head);
+
+      // Neck
+      const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 0.16, 16), skinMat);
+      neck.position.set(0, 1.98, 0);
+      mannequin.add(neck);
+
+      // Torso
+      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.22, 0.82, 24), suitMat);
+      torso.position.set(0, 1.52, 0);
+      mannequin.add(torso);
+
+      // Arms
+      const leftArm = new THREE.Group();
+      leftArm.position.set(-0.36, 1.82, 0);
+      const lArmMesh = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.56, 8, 16), suitMat);
+      lArmMesh.position.y = -0.32;
+      leftArm.add(lArmMesh);
+      mannequin.add(leftArm);
+
+      const rightArm = new THREE.Group();
+      rightArm.position.set(0.36, 1.82, 0);
+      const rArmMesh = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.56, 8, 16), suitMat);
+      rArmMesh.position.y = -0.32;
+      rightArm.add(rArmMesh);
+
+      // Cleaning tool / wand held in right hand
+      const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 1.5, 12), new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.7, roughness: 0.2 }));
+      handle.position.set(0.05, -0.55, 0.35);
+      handle.rotation.x = Math.PI / 3.2;
+      rightArm.add(handle);
+      mannequin.add(rightArm);
+
+      // Legs
+      const legGeo = new THREE.CapsuleGeometry(0.095, 0.68, 8, 16);
+      const lLeg = new THREE.Mesh(legGeo, skinMat);
+      lLeg.position.set(-0.14, 0.62, 0);
+      const rLeg = new THREE.Mesh(legGeo, skinMat);
+      rLeg.position.set(0.14, 0.62, 0);
+      mannequin.add(lLeg, rLeg);
+
+      // Subtle floating sparkle particles
+      const pCount = 48;
+      const pPos = new Float32Array(pCount * 3);
+      for (let i = 0; i < pCount; i++) {
+        pPos[i * 3] = (Math.random() - 0.5) * 9;
+        pPos[i * 3 + 1] = Math.random() * 4 - 1;
+        pPos[i * 3 + 2] = (Math.random() - 0.5) * 3;
+      }
+      const pGeo = new THREE.BufferGeometry();
+      pGeo.setAttribute("position", new THREE.BufferAttribute(pPos, 3));
+      const pMat = new THREE.PointsMaterial({ color: 0xffffff, size: 0.05, transparent: true, opacity: 0.75 });
+      const particles = new THREE.Points(pGeo, pMat);
+      scene.add(particles);
+
+      scene.add(mannequin);
+
+      window.__updateMannequinColor = (hex) => {
+        suitMat.color.set(hex);
+        rim.color.set(hex);
+      };
+
+      function resizeThree() {
+        const w = compareWrap.clientWidth || window.innerWidth;
+        const h = compareWrap.clientHeight || window.innerHeight - 200;
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+      }
+      window.addEventListener("resize", resizeThree);
+      resizeThree();
+
+      const clock = new THREE.Clock();
+      function animate() {
+        requestAnimationFrame(animate);
+        const t = clock.getElapsedTime();
+        mannequin.position.y = -1.05 + Math.sin(t * 2.1) * 0.04;
+        mannequin.rotation.y = -0.55 + Math.sin(t * 0.9) * 0.22;
+        head.rotation.y = Math.sin(t * 1.4) * 0.16;
+        rightArm.rotation.x = -0.45 + Math.sin(t * 2.8) * 0.28;
+        leftArm.rotation.x = 0.2 + Math.sin(t * 2.8 + Math.PI) * 0.15;
+        particles.rotation.y = t * 0.08;
+        renderer.render(scene, camera);
+      }
+      animate();
+    }
+  </script>
+</body>
+</html>
