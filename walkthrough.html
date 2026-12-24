@@ -305,6 +305,57 @@
     }
     .c3d-video iframe { width: 100%; height: 100%; border: 0; display: block; }
 
+    /* FOOTPRINT & CLIENTS */
+    .footprint-grid {
+      display: grid; grid-template-columns: 1fr 1.15fr; gap: 28px; margin-top: 26px; align-items: start;
+    }
+    .cities-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 18px;
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 12px; padding: 22px;
+    }
+    .city-pill {
+      font-size: 14px; font-weight: 500; color: #e2e8f0;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .city-pill::before {
+      content: ""; width: 6px; height: 6px; border-radius: 50%; background: #60a5fa; flex-shrink: 0;
+    }
+    .clients-panel {
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 12px; padding: 22px;
+    }
+    .clients-panel h3 {
+      font-size: 13px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+      color: #93c5fd; margin-bottom: 14px;
+    }
+    .client-logos {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px;
+    }
+    .client-badge {
+      background: #ffffff; color: #0f172a; border-radius: 8px;
+      padding: 14px 12px; text-align: center; font-weight: 800; font-size: 12.5px;
+      line-height: 1.25; display: flex; flex-direction: column; align-items: center;
+      justify-content: center; min-height: 68px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.22);
+      transition: transform 0.2s ease;
+    }
+    .client-badge:hover { transform: translateY(-2px); }
+    .client-badge small {
+      display: block; font-size: 9.5px; font-weight: 600; color: #64748b;
+      margin-top: 3px; text-transform: uppercase; letter-spacing: 0.04em;
+    }
+    .careers-video {
+      margin-top: 28px; max-width: 780px; border-radius: 12px; overflow: hidden;
+      aspect-ratio: 16 / 9; background: #000;
+      border: 1px solid rgba(255,255,255,0.16);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+    }
+    .careers-video iframe { width: 100%; height: 100%; border: 0; display: block; }
+    @media (max-width: 860px) {
+      .footprint-grid { grid-template-columns: 1fr; }
+    }
+
     /* CAREERS BAND */
     .info-band.careers-band {
       background: linear-gradient(180deg, #0b1122 0%, #09122e 100%);
@@ -530,6 +581,49 @@
     </div>
   </section>
 
+  <!-- OUR FOOTPRINT & COMPANIES WE SERVICE -->
+  <section class="info-band" id="footprint">
+    <div class="info-inner">
+      <div class="section-eyebrow">Our Footprint</div>
+      <h2>Serving greater Southeastern Michigan for 30+ years.</h2>
+      <p class="info-lead">JNS is known as an industry leader in commercial cleaning across Ann Arbor, Metro Detroit, and 18 surrounding communities—trusted by leading institutions and office parks.</p>
+      <div class="footprint-grid">
+        <div class="cities-grid">
+          <div class="city-pill">Ann Arbor</div>
+          <div class="city-pill">Livonia</div>
+          <div class="city-pill">Auburn Hills</div>
+          <div class="city-pill">Northville</div>
+          <div class="city-pill">Birmingham</div>
+          <div class="city-pill">Novi</div>
+          <div class="city-pill">Brighton</div>
+          <div class="city-pill">Plymouth</div>
+          <div class="city-pill">Canton</div>
+          <div class="city-pill">Rochester</div>
+          <div class="city-pill">Detroit</div>
+          <div class="city-pill">Saline</div>
+          <div class="city-pill">Dexter</div>
+          <div class="city-pill">Southfield</div>
+          <div class="city-pill">Farmington Hills</div>
+          <div class="city-pill">Troy</div>
+          <div class="city-pill">Howell</div>
+          <div class="city-pill">Ypsilanti</div>
+        </div>
+        <div class="clients-panel">
+          <h3>Companies &amp; Institutions We Service</h3>
+          <div class="client-logos">
+            <div class="client-badge">Domino's Farms<small>Office Park</small></div>
+            <div class="client-badge" style="background:#00274c;color:#ffcb05;">Michigan Athletics<small style="color:#cbd5e1;">University of Michigan</small></div>
+            <div class="client-badge">Oxford Companies<small>Commercial Real Estate</small></div>
+            <div class="client-badge" style="background:#7a68a6;color:#fff;">IHA<small style="color:#e9e3f5;">Healthcare</small></div>
+            <div class="client-badge" style="background:#00274c;color:#ffcb05;">Michigan Medicine<small style="color:#cbd5e1;">University of Michigan</small></div>
+            <div class="client-badge" style="color:#0b6e4f;">MAVD<small>Real Estate</small></div>
+            <div class="client-badge" style="color:#006491;">Domino's<small>Corporate</small></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- CAREERS SECTION -->
   <section class="info-band careers-band" id="careers">
     <div class="info-inner">
@@ -549,6 +643,9 @@
           <strong>Growth Path</strong>
           <p>Advance from technician to crew lead, inspector, and account supervisor.</p>
         </div>
+      </div>
+      <div class="careers-video">
+        <iframe src="https://www.youtube.com/embed/S0Tnet-L_FE?start=1" title="Careers at JNS Cleaning" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
       </div>
       <div class="card-actions" style="margin-top:26px;">
         <button class="btn-primary" data-open-quote="Careers / Job Application" style="padding:13px 24px;font-size:14.5px;">Apply Now →</button>
@@ -833,7 +930,7 @@
               "Dedicated local leadership headquartered on Research Park Dr",
               "Full-service facility partner covering 8 specialized cleaning lines"
             ],
-            youtubeUrl: ""
+            youtubeUrl: "https://www.youtube.com/embed/oRK3f4ZdTSw"
           },
           {
             title: "JNS in the Community",
@@ -843,7 +940,7 @@
               "Support for community events, schools, and nonprofit spaces",
               "Committed to creating healthier shared environments for everyone"
             ],
-            youtubeUrl: ""
+            youtubeUrl: "https://www.youtube.com/embed/yQDR3QLT9vA?start=2"
           }
         ]
       },
@@ -898,7 +995,7 @@
               "Reusable microfiber & reduced water/chemical usage",
               "Structured recycling and waste-reduction programs"
             ],
-            youtubeUrl: ""
+            youtubeUrl: "https://www.youtube.com/embed/NM4UDLhMCaM"
           }
         ]
       }
