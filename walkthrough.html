@@ -281,11 +281,24 @@
       position: relative; perspective: 1100px; min-height: 220px; margin: 14px 0 18px;
     }
     .c3d-card {
+      position: relative; overflow: hidden;
       background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.16);
       border-radius: 12px; padding: 24px;
+      transform-style: preserve-3d;
       transform-origin: center center;
-      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+      transition: transform 0.2s ease-out, opacity 0.35s ease, box-shadow 0.25s ease;
+      will-change: transform;
     }
+    .c3d-card::after {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255,255,255,0.14), transparent 55%);
+      opacity: 0; transition: opacity 0.25s ease;
+    }
+    .c3d-card:hover::after { opacity: 1; }
+    .c3d-card h3 { transform: translateZ(28px); }
+    .c3d-card .lead { transform: translateZ(18px); }
+    .c3d-card .chapter-list { transform: translateZ(14px); }
+    .c3d-card .c3d-video { transform: translateZ(22px); }
     .c3d-card.flip-out {
       opacity: 0; transform: rotateY(-22deg) scale(0.92);
     }
@@ -1049,6 +1062,25 @@
       activeCarouselIdx = (activeCarouselIdx + 1) % len;
       renderCarouselSlide(true);
     });
+
+    // Option 3: Layered 3D Parallax Tilt + dynamic cursor glare
+    function attachParallaxTilt(el, maxDeg = 8) {
+      el.addEventListener("mousemove", (e) => {
+        const r = el.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width;
+        const y = (e.clientY - r.top) / r.height;
+        const rx = (0.5 - y) * maxDeg;
+        const ry = (x - 0.5) * maxDeg;
+        el.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+        el.style.setProperty("--gx", `${(x * 100).toFixed(1)}%`);
+        el.style.setProperty("--gy", `${(y * 100).toFixed(1)}%`);
+      });
+      el.addEventListener("mouseleave", () => {
+        el.style.transform = "rotateX(0deg) rotateY(0deg)";
+      });
+    }
+    attachParallaxTilt(c3dCard, 7);
+    document.querySelectorAll(".sub-card").forEach((card) => attachParallaxTilt(card, 9));
 
     function closeAllModals() {
       serviceModal.classList.remove("open");
